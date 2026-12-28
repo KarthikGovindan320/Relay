@@ -1,12 +1,15 @@
 # Security
 
-The scaffold contains synthetic examples only. tests/quality.test.ts checks tracked environment files and unsafe DOM operations. Deployment requires an HTTP test for each control below.
+The public demo is a simulation. Each new browser gets a random campus ID. A visitor can switch roles within that campus, including the warden. Use synthetic event information only. A real rollout needs institutional identity, staff permissions, retention limits and independent monitoring.
 
-| Risk                         | Required control                                   | Proof before launch                                   |
-| ---------------------------- | -------------------------------------------------- | ----------------------------------------------------- |
-| Shared URL grants writes     | Separate opaque read token and scoped demo session | Anonymous mutations denied, public response allowlist |
-| Cross-site request or script | Same origin writes, external assets, strict CSP    | HTTP headers and Playwright console                   |
-| Flood or malformed input     | Rate limits, body limit, strict schemas            | 429, 413 and 400 tests                                |
-| Conflicting changes          | Transaction, version check and append-only receipt | Concurrent clients and rollback test                  |
+| Risk                                  | Control                                                                                                                                                               | Evidence                                                                          |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Forwarded URL grants writes           | Separate HMAC scopes for the public count link and HttpOnly, SameSite=Lax demo cookie. Cookies require TLS in production. Public HTML omits names, codes and notices. | [Session tests](tests/session.test.ts) and [anonymous browser](e2e/relay.spec.ts) |
+| Cross-site writes or script injection | Exact Origin and form media type, HTML escaping, strict same-origin CSP with no inline code, no framing                                                               | [HTTP tests](tests/app.test.ts) and [render tests](tests/dashboard.test.ts)       |
+| Flood or malformed input              | 240 POSTs per minute per process, 4096-character encoded form limit, closed schemas. HTTP 429, 422 or 403.                                                            | [HTTP tests](tests/app.test.ts)                                                   |
+| Conflicting changes                   | Row lock, stale version rejection, keyed command fingerprint and exclusion constraint. Receipts and alerts reject mutation.                                           | [Store tests](tests/store.test.ts) and [ledger](db/001_ledger.sql)                |
+| Unreturned equipment                  | Warden verifies every tag on issue and return. Overdue items remain unavailable and the borrower cannot submit another request.                                       | [Custody tests](tests/custody.test.ts)                                            |
 
-Demo role selection is only for isolated sample campuses. A real rollout needs institutional identity and independently assigned staff permissions.
+Cloud Run connects through a Cloud SQL socket. Its dedicated service identity reads two Secret Manager values. The database login has read/write access to the demo schedule and only SELECT and INSERT on receipts and alerts. Migration ownership is separate. The runtime has no schema creation or role administration grants.
+
+The desk code rotates per campus version. It simulates physical presence within a demo where anyone can switch roles. The process limit is shared by visitors to one instance. It can throttle unrelated visitors and does not coordinate across instances. Public links remain readable after reset and expose availability to anyone holding the URL. Reset starts a separate campus. No automatic data deletion is configured.

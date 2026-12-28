@@ -12,4 +12,10 @@ Measured with Node 24 on the entry build. `npm run check` builds the site and ru
 - `server/index.ts` reads the HTML and CSS once at startup. `server/routes.ts` serves the stylesheet at a fixed path. `tests/routes.test.ts` checks routing and `e2e/entry.spec.ts` verifies the CSS media type over HTTP.
 - `public/index.html` reuses SVG shapes for the chairs, projectors and windows. The entry uses system fonts and a native form. The browser tests exercise all three submissions with JavaScript disabled. The entry adds no dependencies.
 
-For the planned standby scan, measure queue depth and query plans before increasing demo limits. A campus row lock serializes changes within a demo. Measure lock waits before partitioning by independent resource groups.
+For the standby scan, measure queue depth and query plans before increasing demo limits. A campus row lock serializes changes within a demo. Measure lock waits before partitioning by independent resource groups.
+
+## Integrated service
+
+All static assets together cost 7,716 bytes gzipped in the integrated build. Dashboard and status HTML are generated per request and excluded from that static budget. Status readers poll once every ten seconds per open page. At 100 concurrent readers, expect about ten snapshot reads per second before interactive traffic. A deadline triggers a write on access. The demo caps Cloud Run at three instances with four pooled database connections each.
+
+A command rebuilds the small live schedule and appends the new receipts and alerts. Large campus histories would make snapshot reads and full rewrites expensive. At ten times the load, measure lock waits, snapshot size, query latency and database connections. Move historical notices out of the live snapshot and update only changed allocations before increasing the connection limit.
