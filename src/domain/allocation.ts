@@ -18,13 +18,13 @@ export interface Busy extends Interval {
   unitIds: readonly string[];
 }
 
-interface Booking extends PlanRequest {
+export interface Booking extends PlanRequest {
   unitIds: readonly string[];
   checkInBy: number;
   checkedIn: boolean;
 }
 
-type Conflict =
+export type Conflict =
   { reason: "space-busy" } | { reason: "pool-shortage"; available: number };
 
 type Allocation = { ok: true; booking: Booking } | ({ ok: false } & Conflict);

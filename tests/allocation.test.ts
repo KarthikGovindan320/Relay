@@ -110,3 +110,15 @@ it("allocates exactly the requested number of distinct free units or none", () =
     ),
   );
 });
+
+it("requires the same physical unit to be free throughout the plan", () => {
+  const busy = [
+    { space: null, unitIds: ["A"], start: 100, end: 130 },
+    { space: null, unitIds: ["B"], start: 130, end: 160 },
+  ];
+  expect(allocate({ ...plan, quantity: 1 }, inventory, busy)).toEqual({
+    ok: false,
+    reason: "pool-shortage",
+    available: 0,
+  });
+});
