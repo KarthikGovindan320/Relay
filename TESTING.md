@@ -3,3 +3,5 @@
 npm run coverage runs Vitest with V8 on all TypeScript under src and server. Each of statements, lines, branches and functions must reach 100%. Only declarations and composition roots src/main.ts and server/index.ts are excluded. tests/interval.test.ts exercises adjacent, overlapping and symmetric intervals. tests/quality.test.ts enforces source boundaries.
 
 Browser projects in playwright.config.ts target light, dark and phone. Run npm run build then npm run e2e for the entry page. Release requires a real PostgreSQL race, HTTP role tests, axe checks and manual keyboard review.
+
+For parallel checkouts, use `E2E_PORT=4818 npm run e2e` to start a separate server for that build. The [standby suite](tests/standby.test.ts) verifies timeout, replay, eligibility and unit conservation against the [allocation contract](docs/standby.md).

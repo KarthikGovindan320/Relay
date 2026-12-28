@@ -1,11 +1,14 @@
 import { defineConfig } from "@playwright/test";
+// Parallel worktrees must each exercise their own build.
+const port = process.env["E2E_PORT"] ?? "4817";
+const baseURL = `http://127.0.0.1:${port}`;
 export default defineConfig({
   forbidOnly: true,
-  use: { baseURL: "http://127.0.0.1:4817", reducedMotion: "reduce" },
+  use: { baseURL, reducedMotion: "reduce" },
   webServer: {
     command: "node dist/server/index.js",
-    env: { PORT: "4817" },
-    url: "http://127.0.0.1:4817/api/health",
+    env: { PORT: port },
+    url: `${baseURL}/api/health`,
   },
   testDir: "e2e",
   projects: [
