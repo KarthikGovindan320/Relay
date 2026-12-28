@@ -1,0 +1,55 @@
+body {
+  max-width: 42rem;
+}
+header,
+dl div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+body main {
+  display: block;
+  padding: 2rem 0;
+}
+body main h1 {
+  font-size: clamp(2rem, 6vw, 3rem);
+  line-height: 1.12;
+  letter-spacing: -0.045em;
+}
+body main p {
+  margin: 0.75rem 0;
+  font-size: 1rem;
+  color: var(--text);
+}
+body main h2 {
+  margin: 1.6rem 0 0.5rem;
+  font-size: 1.25rem;
+}
+dl {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  padding: 0 1rem;
+  margin: 0 0 1.25rem;
+}
+dl div {
+  padding: 0.85rem 0;
+}
+dl div + div {
+  border-top: 1px solid var(--line);
+}
+dt:first-letter {
+  text-transform: uppercase;
+}
+dd {
+  margin: 0;
+  font-weight: 700;
+}
+a {
+  display: inline-block;
+  padding: 0.85rem 1rem 0.85rem 0;
+  color: var(--focus);
+  font-weight: 600;
+}

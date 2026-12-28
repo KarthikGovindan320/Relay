@@ -3,6 +3,7 @@ import jsdoc from "eslint-plugin-jsdoc";
 export default [
   {
     ignores: [
+      ".local-docs/**",
       "**/*.js",
       "**/*.mjs",
       "dist/**",

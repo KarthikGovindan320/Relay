@@ -1,5 +1,10 @@
 {
-  "entry": ["tests/**/*.test.ts", "e2e/**/*.spec.ts", "scripts/*.mjs"],
+  "entry": [
+    "src/main.ts",
+    "tests/**/*.test.ts",
+    "e2e/**/*.spec.ts",
+    "scripts/*.mjs"
+  ],
   "project": [
     "src/**/*.ts",
     "server/**/*.ts",
