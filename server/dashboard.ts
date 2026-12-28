@@ -2,6 +2,8 @@ import { role, type Role, type Campus } from "../src/domain/campus.js";
 import { labels } from "../src/domain/seed.js";
 import { escape, stamp } from "./dashboard-html.js";
 import { handoff } from "./dashboard-handoff.js";
+import { desk, notices, plans } from "./dashboard-plans.js";
+import { bookingForm } from "./dashboard-book.js";
 
 interface View {
   role: Role;
@@ -52,6 +54,14 @@ export function dashboard(state: Campus, view: View): string {
     ${header(view.role, state.now)}
     <main id="main" tabindex="-1">
       ${handoff(state, view.share)}
+      ${view.role === "warden" ? desk(state, view.otp) : ""}
+      <div class="work">
+        <div>
+          ${notices(state, view.role)}
+          ${plans(state, view.role)}
+        </div>
+        ${view.role === "warden" ? "" : bookingForm(state)}
+      </div>
     </main>
     ${reset}
   </body>

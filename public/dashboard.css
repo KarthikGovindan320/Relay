@@ -326,3 +326,156 @@ footer form {
     padding: clamp(1.5rem, 3vw, 2.4rem);
   }
 }
+.work,
+.work > div,
+.plans,
+.book,
+.pair,
+.desk {
+  display: grid;
+  gap: var(--gap);
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+}
+.plans,
+.book,
+.pair {
+  gap: 1rem;
+}
+.desk,
+.request,
+article {
+  padding: var(--gap);
+  border: 1px solid var(--line);
+  background: var(--card);
+  border-radius: 1.3rem;
+  box-shadow: 0 3px 0 var(--shadow);
+}
+.desk {
+  background: var(--mint);
+  align-items: center;
+}
+.otp {
+  font-weight: 700;
+}
+.otp strong {
+  display: block;
+  font-size: 1.6rem;
+  letter-spacing: 0.16em;
+  font-variant-numeric: tabular-nums;
+}
+.notices {
+  border-left: 0.25rem solid #fa642f;
+  padding-left: 1rem;
+}
+.notices h2 {
+  font-size: 1.05rem;
+}
+.notices p {
+  margin-top: 0.2rem;
+}
+.plan-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+h3 {
+  margin: 0;
+  font-size: 1.23rem;
+  letter-spacing: -0.025em;
+}
+.plan-heading strong {
+  background: var(--mint);
+  font-size: 0.875rem;
+  border-radius: 0.5rem;
+  padding: 0.25rem 0.6rem;
+}
+article form,
+.book {
+  margin-top: 1rem;
+}
+article p {
+  margin-top: 0.25rem;
+}
+article p b {
+  color: var(--ink);
+}
+.checkin,
+.cancel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.65rem;
+}
+article label {
+  flex: 1 1 10rem;
+}
+.checkin small {
+  width: 100%;
+}
+.cancel button {
+  color: var(--focus);
+}
+.primary {
+  background: #ff9853;
+  color: #112e28;
+  border-color: #112e28;
+  box-shadow: 0 3px 0 #112e28;
+}
+.primary:hover {
+  background: #ffb37c;
+}
+label {
+  display: block;
+  min-width: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+input,
+select {
+  display: block;
+  width: 100%;
+  min-height: 2.875rem;
+  min-width: 0;
+  margin-top: 0.4rem;
+  border: 1px solid var(--control);
+  border-radius: 0.75rem;
+  background: var(--card);
+  color: var(--ink);
+  padding: 0.6rem;
+  font:
+    400 1rem/1.4 "Helvetica Neue",
+    Arial,
+    sans-serif;
+}
+input[type="hidden"] {
+  display: none;
+}
+input::placeholder {
+  color: var(--text);
+  opacity: 1;
+}
+.book small {
+  margin-top: -0.55rem;
+  font-size: 0.875rem;
+}
+@media (min-width: 24rem) {
+  .pair {
+    grid-template-columns: minmax(0, 1fr) minmax(6.8rem, 30%);
+    gap: 0.75rem;
+  }
+}
+@media (min-width: 48rem) {
+  .work:has(.request),
+  .work:not(:has(.request)) .plans {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .plans h2 {
+    grid-column: 1/-1;
+  }
+  .desk {
+    grid-template-columns: 1fr auto auto;
+  }
+}
