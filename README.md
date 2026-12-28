@@ -2,7 +2,7 @@
 
 A club can reserve a hall and two projectors together. When a no-show frees a room, the first eligible group gets its entire request at once. People following the original chat link see the change. A form leaves the organizer reconciling separate approvals, inventory and stale announcements.
 
-**Build status** · Engineering scaffold. The [demo](docs/storyboard.md) describes the target journey. No live service or video yet.
+**Build status** · The allocation rules and PostgreSQL ledger pass separate tests. The HTTP service still needs to connect them. The [demo](docs/storyboard.md) describes the target journey. No live service or video yet.
 
 [Requirements](PROBLEM_ALIGNMENT.md) · [Quality](CODE_QUALITY.md) · [Tests](TESTING.md) · [Security](SECURITY.md) · [Accessibility](ACCESSIBILITY.md) · [Efficiency](EFFICIENCY.md)
 
@@ -15,6 +15,8 @@ npm ci
 npm run check
 npm audit
 ```
+
+For the [PostgreSQL race tests](docs/database.md), run `./db/test.sh` with a local PostgreSQL 16 role that can create databases. The tests use disposable data.
 
 ## Intended architecture
 

@@ -5,3 +5,5 @@ npm run coverage runs Vitest with V8 on all TypeScript under src and server. Eac
 Browser projects in playwright.config.ts target light, dark and phone. Run npm run build then npm run e2e for the entry page. Release requires a real PostgreSQL race, HTTP role tests, axe checks and manual keyboard review.
 
 For parallel checkouts, use `E2E_PORT=4818 npm run e2e` to start a separate server for that build. The [standby suite](tests/standby.test.ts) verifies timeout, replay, eligibility and unit conservation against the [allocation contract](docs/standby.md).
+
+The CI ledger job runs `pg_virtualenv -v 16 ./db/test.sh` in a temporary PostgreSQL cluster. The [two-client proof](docs/database.md#two-client-proof) checks for actual blocking before the first commit, then verifies the losing transaction left no partial allocations. SQL assertions are separate from TypeScript coverage.
