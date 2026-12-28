@@ -40,13 +40,14 @@ function equipment(state: Campus) {
       ${quantities.join("")}
     </select></label>
   </div>
-  <small id="gear-hint">Choose a quantity for equipment. Leave it at 0 for no equipment.</small>`;
+  <small id="gear-hint">Choose equipment and a quantity together. For no equipment, use 0.</small>`;
 }
 
 /** Submit epoch minutes while keeping campus dates and capacity visible in the picker. */
 export function bookingForm(state: Campus): string {
-  const spaces = state.spaces.map((space) =>
-    option(space.id, `${escape(space.name)} · up to ${escape(space.capacity)}`),
+  const spaces = state.spaces.map(
+    (space) =>
+      `<option data-kind="${escape(space.kind)}" value="${escape(space.id)}">${escape(space.name)} · up to ${escape(space.capacity)}</option>`,
   );
   const lengths = durations.map((minutes) =>
     option(minutes, `${escape(minutes)} min`),
@@ -58,7 +59,7 @@ export function bookingForm(state: Campus): string {
       state.version,
       "book",
       `
-      <label>Space<select name="space">
+      <label>Space<select name="space" aria-describedby="length-hint">
         ${spaces.join("")}
         <option value="">Equipment only</option>
       </select></label>

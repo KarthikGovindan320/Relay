@@ -158,10 +158,25 @@ it("escapes untrusted plan fields, catalogs, notices and IDs in every HTML conte
   campus.pending = campus.pending.map((p) => ({ ...p, id: unsafe }));
   const html = render("b", campus);
   expect(html).not.toContain("<img");
-  expect(html).toContain(`<h3>${safe}</h3>`);
+  expect(html).toContain(`<h3 id="plan-1">${safe}</h3>`);
   expect(html).toContain(`<p>${safe}</p>`);
   expect(html).toContain(`name="id" value="${safe}"`);
   expect(html).toContain(`value="${safe}">${safe} · up to 12`);
   expect(html).toContain(`value="${safe}">${safe} · 1 total`);
   expect(html).toContain("Space booking");
+});
+
+it("links each repeated action to its own plan heading", () => {
+  const html = render("warden", scenario());
+  const articles = [
+    ...html.matchAll(/<article aria-labelledby="([^"]+)">(.*?)<\/article>/gs),
+  ];
+  expect(articles).toHaveLength(5);
+  expect(new Set(articles.map(([, heading]) => heading)).size).toBe(5);
+  for (const [article, heading] of articles) {
+    expect(article).toContain(`<h3 id="${String(heading)}">`);
+    expect(article).toContain(
+      `aria-describedby="${String(heading)}">Override and cancel`,
+    );
+  }
 });

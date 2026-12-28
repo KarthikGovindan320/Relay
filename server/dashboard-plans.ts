@@ -18,7 +18,16 @@ function resources(state: Campus, plan: PlanRequest) {
     .join(" + ");
 }
 
-function cancellation(state: Campus, plan: PlanRequest, viewer: Role) {
+interface Card {
+  viewer: Role;
+  heading: string;
+}
+
+function cancellation(
+  state: Campus,
+  plan: PlanRequest,
+  { viewer, heading }: Card,
+) {
   const id = `<input type="hidden" name="id" value="${escape(plan.id)}">`;
   if (viewer !== "warden")
     return action(
@@ -26,20 +35,24 @@ function cancellation(state: Campus, plan: PlanRequest, viewer: Role) {
       "cancel",
       `${id}
       <input type="hidden" name="reason" value="">
-      <button>Cancel plan</button>`,
+      <button aria-describedby="${heading}">Cancel plan</button>`,
     );
   return action(
     state.version,
     "cancel",
     `${id}
     <label>Override reason
-      <input name="reason" required maxlength="120" pattern=".*\\S.*">
+      <input name="reason" required maxlength="120" aria-describedby="${heading}" pattern=".*\\S.*">
     </label>
-    <button>Override and cancel</button>`,
+    <button aria-describedby="${heading}">Override and cancel</button>`,
   );
 }
 
-function bookingDetails(state: Campus, booking: Booking, viewer: Role) {
+function bookingDetails(
+  state: Campus,
+  booking: Booking,
+  { viewer, heading }: Card,
+) {
   const units = booking.unitIds.length
     ? `<p>Equipment IDs · ${escape(booking.unitIds.join(", "))}</p>`
     : "";
@@ -61,41 +74,48 @@ function bookingDetails(state: Campus, booking: Booking, viewer: Role) {
     <input type="hidden" name="id" value="${escape(booking.id)}">
     <label>Check-in code
       <input name="code" type="text" required inputmode="numeric" autocomplete="one-time-code"
-        pattern="[0-9]{6}" maxlength="6" placeholder="6 digits">
+        aria-describedby="${heading} ${heading}-hint" pattern="[0-9]{6}" maxlength="6" placeholder="6 digits">
     </label>
-    <button class="primary">Check in</button>
-    <small>Ask the warden for the six-digit code.</small>`,
+    <button class="primary" aria-describedby="${heading}">Check in</button>
+    <small id="${heading}-hint">Ask the warden for the six-digit code.</small>`,
     )
   );
 }
 
 interface Row {
   plan: PlanRequest;
-  status: string;
+  kind: "pending" | "booked" | "standby";
   booking?: Booking;
 }
 
-function planCard(state: Campus, viewer: Role, { plan, status, booking }: Row) {
+function planStatus({ kind, booking }: Row) {
+  if (booking) return booking.checkedIn ? "Checked in" : "Booked";
+  return kind === "pending" ? "Pending approval" : "On standby";
+}
+
+function planCard(state: Campus, card: Card, row: Row) {
+  const { heading, viewer } = card;
+  const { plan, kind, booking } = row;
   const event = state.events[plan.id];
   const title = escape(event?.title || resourcesTitle(plan));
   const people = event?.people ? ` · ${escape(event.people)} attending` : "";
   const approve =
-    status === "Pending approval" && viewer === "warden"
+    kind === "pending" && viewer === "warden"
       ? action(
           state.version,
           "approve",
           `
     <input type="hidden" name="id" value="${escape(plan.id)}">
-    <button class="primary">Approve</button>`,
+    <button class="primary" aria-describedby="${heading}">Approve</button>`,
         )
       : "";
-  return `<article>
-    <div class="plan-heading"><h3>${title}</h3><strong>${status}</strong></div>
+  return `<article aria-labelledby="${heading}">
+    <div class="plan-heading"><h3 id="${heading}">${title}</h3><strong>${planStatus(row)}</strong></div>
     <p>${ownerName(plan.owner)}${people}</p>
     <p><b>${resources(state, plan)}</b></p>
     <p>${stamp(plan.start)} – ${stamp(plan.end)} IST</p>
-    ${booking ? bookingDetails(state, booking, viewer) : approve}
-    ${cancellation(state, plan, viewer)}
+    ${booking ? bookingDetails(state, booking, card) : approve}
+    ${cancellation(state, plan, card)}
   </article>`;
 }
 
@@ -106,15 +126,19 @@ function resourcesTitle(plan: PlanRequest) {
 /** Scope both plan details and their action forms before producing any student HTML. */
 export function plans(state: Campus, viewer: Role): string {
   const visible = [
-    ...state.pending.map((plan) => ({ plan, status: "Pending approval" })),
-    ...state.bookings.map((booking) => ({
+    ...state.pending.map((plan): Row => ({ plan, kind: "pending" })),
+    ...state.bookings.map((booking): Row => ({
       plan: booking,
       booking,
-      status: booking.checkedIn ? "Checked in" : "Booked",
+      kind: "booked",
     })),
-    ...state.standby.map(({ plan }) => ({ plan, status: "On standby" })),
+    ...state.standby.map(({ plan }): Row => ({ plan, kind: "standby" })),
   ].filter(({ plan }) => viewer === "warden" || viewer === plan.owner);
-  const cards = visible.map((row) => planCard(state, viewer, row)).join("");
+  const cards = visible
+    .map((row, index) =>
+      planCard(state, { viewer, heading: `plan-${String(index)}` }, row),
+    )
+    .join("");
   return `<section class="plans" aria-labelledby="plans">
     <h2 id="plans">${viewer === "warden" ? "All plans" : "My plans"}</h2>
     ${cards || "<p>No active plans.</p>"}
