@@ -1,3 +1,4 @@
+import { custody, loans, onShelf } from "./custody.js";
 import { Rejection, type Campus, type Context, type Role } from "./campus.js";
 import {
   activePlans,
@@ -81,7 +82,7 @@ function releaseNotices(state: Campus, result: Settlement): Campus["notices"] {
 }
 
 function sweep(state: Campus, released = false): Campus {
-  const result = settle(state, state.inventory, state.now);
+  const result = settle(state, onShelf(state), state.now);
   const updates = releaseNotices(state, result);
   // Routine clock ticks must not flood inboxes with unchanged conflicts.
   const explain = released || updates.length > 0 || result.promoted.length > 0;
@@ -112,6 +113,8 @@ function cancel(
   if (!plan) throw new Rejection(409, "This request is no longer active.");
   if (role !== "warden" && role !== plan.owner)
     throw new Rejection(403, "Only the owner or warden can cancel.");
+  if (loans(state).some((b) => b.id === plan.id))
+    throw new Rejection(409, "Verify equipment return before cancellation.");
   const reason = command.reason.trim();
   if (role === "warden" && !reason)
     throw new Rejection(422, "Enter a reason for the override.");
@@ -134,6 +137,9 @@ function cancel(
 function apply(state: Campus, ctx: Context): Campus {
   const { command, role } = ctx;
   switch (command.action) {
+    case "custody":
+      requireWarden(role);
+      return sweep(custody(state, command), command.step === "return");
     case "book":
       return submit(state, role, command);
     case "approve":

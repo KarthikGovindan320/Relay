@@ -1,7 +1,6 @@
-import type { Campus, Role, Context } from "./campus.js";
+import type { Campus, Role } from "./campus.js";
 import type { PlanRequest } from "./allocation.js";
 
-export type Change = (campus: Campus, context: Context) => Campus;
 export const labels: Record<Role, string> = {
   a: "Student A",
   b: "Student B",

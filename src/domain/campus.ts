@@ -20,6 +20,7 @@ interface Notice {
 }
 export interface Campus {
   version: number;
+  loans?: Booking[];
   now: number;
   origin: number;
   spaces: Space[];
@@ -37,6 +38,12 @@ const number = z
   .regex(/^\d{1,10}$/)
   .transform(Number);
 export const command = z.discriminatedUnion("action", [
+  z.strictObject({
+    action: z.literal("custody"),
+    id,
+    step: z.enum(["issue", "return"]),
+    tags: z.string().trim().min(1).max(80),
+  }),
   z.strictObject({
     action: z.literal("book"),
     space: id.or(z.literal("")),

@@ -51,6 +51,7 @@ function submissions(html: string) {
       fields.delete("version");
       if (fields.has("code")) fields.set("code", otp);
       if (form.includes("Override reason")) fields.set("reason", "Flooding");
+      if (fields.has("tags")) fields.set("tags", "P3");
       if (fields.has("title")) fields.set("title", "Concert");
       return command.parse(Object.fromEntries(fields));
     },
@@ -106,7 +107,13 @@ it("shows the warden all plans, desk alerts, approval, reasoned overrides, clock
   expect(submissions(html)).toEqual([
     { action: "advance", minutes: 10 },
     { action: "approve", id: "new" },
-    ...["new", "holder", "loan", "theatre", "film"].map((id) => ({
+    ...["new", "holder"].map((id) => ({
+      action: "cancel",
+      id,
+      reason: "Flooding",
+    })),
+    { action: "custody", id: "loan", step: "issue", tags: "P3" },
+    ...["loan", "theatre", "film"].map((id) => ({
       action: "cancel",
       id,
       reason: "Flooding",

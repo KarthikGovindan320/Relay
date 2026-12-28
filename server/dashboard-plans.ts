@@ -1,3 +1,4 @@
+import { handoffForm, outstanding } from "./dashboard-loans.js";
 import type { Booking, PlanRequest } from "../src/domain/allocation.js";
 import { role, type Campus, type Role } from "../src/domain/campus.js";
 import { labels } from "../src/domain/seed.js";
@@ -56,7 +57,8 @@ function bookingDetails(
   const units = booking.unitIds.length
     ? `<p>Equipment IDs · ${escape(booking.unitIds.join(", "))}</p>`
     : "";
-  if (booking.checkedIn) return units;
+  if (booking.checkedIn)
+    return units + (viewer === "warden" ? handoffForm(state, booking) : "");
   const deadline = `<p>Check in by ${stamp(booking.checkInBy)} IST</p>`;
   if (
     viewer === "warden" ||
@@ -139,7 +141,7 @@ export function plans(state: Campus, viewer: Role): string {
       planCard(state, { viewer, heading: `plan-${String(index)}` }, row),
     )
     .join("");
-  return `<section class="plans" aria-labelledby="plans">
+  return `${outstanding(state, viewer)}<section class="plans" aria-labelledby="plans">
     <h2 id="plans">${viewer === "warden" ? "All plans" : "My plans"}</h2>
     ${cards || "<p>No active plans.</p>"}
   </section>`;

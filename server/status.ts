@@ -1,3 +1,4 @@
+import { loans } from "../src/domain/custody.js";
 import type { Campus } from "../src/domain/campus.js";
 const escape = (name: string) =>
   name.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
@@ -6,7 +7,9 @@ export function statusPage(state: Campus): string {
   const current = state.bookings.filter(
     (b) => b.start <= state.now && state.now < b.end,
   );
-  const taken = new Set(current.flatMap((b) => b.unitIds));
+  const taken = new Set(
+    [...current, ...loans(state)].flatMap((b) => b.unitIds),
+  );
   const rooms = state.spaces.map((s) =>
     row(s.name, current.some((b) => b.space === s.id) ? "In use" : "Available"),
   );

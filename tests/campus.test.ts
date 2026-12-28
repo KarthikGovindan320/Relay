@@ -15,24 +15,13 @@ it("accepts only known roles and closed command shapes", () => {
     message: "Busy",
   });
 });
-import { seed, labels, type Change } from "../src/domain/seed.js";
+import { seed } from "../src/domain/seed.js";
 import { settle } from "../src/domain/standby.js";
 it.each([
   [false, "film"],
   [true, "theatre"],
 ] as const)("demonstrates the inventory counterfactual %s", (free, winner) => {
   const campus = seed(100, free);
-  const choose: Change = (state, ctx) => ({
-    ...state,
-    notices: [{ recipient: ctx.role, message: labels[ctx.role] }],
-  });
-  expect(
-    choose(campus, {
-      role: "b",
-      command: { action: "tick", now: 110 },
-      otp: "",
-    }).notices[0]?.message,
-  ).toBe("Student B");
   expect(
     settle(campus, campus.inventory, 110).promoted.map((p) => p.id),
   ).toEqual([winner]);

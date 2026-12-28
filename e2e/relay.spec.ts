@@ -77,6 +77,13 @@ test("venue and camera approval, check-in and reasoned override", async ({
   await plan.getByRole("button", { name: "Check in" }).click();
   await expect(plan).toContainText("Checked in");
   await click(page, "Admin/Warden");
+  await plan.getByLabel("Equipment tags · C1").fill("C1");
+  await plan.getByRole("button", { name: "Verify handoff" }).click();
+  await expect(page.getByText("Equipment on loan")).toBeVisible();
+  await audit(page);
+  await page.getByLabel("Equipment tags · C1").fill("C1");
+  await click(page, "Verify return");
+  await expect(page.getByText("Equipment on loan")).toHaveCount(0);
   await plan.getByLabel("Override reason").fill("Electrical repairs");
   await plan.getByRole("button", { name: "Override and cancel" }).click();
   await click(page, "Student A");

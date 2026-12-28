@@ -1,3 +1,4 @@
+import { loans } from "../src/domain/custody.js";
 import type { Campus } from "../src/domain/campus.js";
 import type { Booking } from "../src/domain/allocation.js";
 import { escape, stamp } from "./dashboard-html.js";
@@ -69,7 +70,9 @@ export function handoff(state: Campus, share: string): string {
     (b) => b.start <= state.now && state.now < b.end,
   );
   const room = active.find((b) => b.space === "seminar");
-  const occupied = new Set(active.flatMap((b) => b.unitIds));
+  const occupied = new Set(
+    [...active, ...loans(state)].flatMap((b) => b.unitIds),
+  );
   const stock = state.inventory.filter((unit) => unit.pool === "projector");
   const free = stock.filter((unit) => !occupied.has(unit.id)).length;
   return `<section class="handoff" aria-labelledby="hall">

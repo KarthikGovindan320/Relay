@@ -1,3 +1,4 @@
+import { onShelf, requireClearance } from "./custody.js";
 import { allocate, type Conflict, type PlanRequest } from "./allocation.js";
 import { Rejection, type Campus, type Context, type Role } from "./campus.js";
 import { overlaps } from "./interval.js";
@@ -120,7 +121,7 @@ export function conflictReason(conflict: Conflict): string {
 /** Allocate the remaining interval against current holds, including on late approval. */
 export function admit(state: Campus, plan: PlanRequest): Campus {
   const remaining = { ...plan, start: Math.max(state.now, plan.start) };
-  const result = allocate(remaining, state.inventory, state.bookings);
+  const result = allocate(remaining, onShelf(state), state.bookings);
   if (result.ok)
     return {
       ...state,
@@ -141,6 +142,7 @@ export function admit(state: Campus, plan: PlanRequest): Campus {
 export function submit(state: Campus, owner: Role, request: Book): Campus {
   if (owner === "warden")
     throw new Rejection(403, "Only students can request bookings.");
+  requireClearance(state, owner);
   const space = validateRequest(state, request);
   const start = Math.max(state.now, request.start);
   const plan: PlanRequest = {
