@@ -1,0 +1,242 @@
+:root {
+  color-scheme: light dark;
+  --paper: #faf9f3;
+  --ink: #133b34;
+  --text: #435d56;
+  --line: #c8d4ca;
+  --card: #fffefa;
+  --orange: #ed5723;
+  --focus: #b23709;
+  --shadow: #163a3212;
+  --dots: #396b541f;
+  font-family: "Helvetica Neue", Arial, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #102421;
+    --ink: #f7f7e9;
+    --text: #c2d3cc;
+    --line: #405c53;
+    --card: #1c342f;
+    --orange: #ff8753;
+    --focus: #ffae75;
+    --shadow: #0002;
+    --dots: #c4f9dc24;
+  }
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  width: min(88%, 72rem);
+  margin: auto;
+}
+h1,
+h2,
+p,
+figure {
+  margin: 0;
+}
+.skip {
+  position: absolute;
+  top: -10rem;
+  background: var(--card);
+  color: inherit;
+  padding: 1rem;
+}
+.skip:focus {
+  top: 1rem;
+}
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 4px;
+}
+header,
+.brand,
+.demo,
+button,
+h2 {
+  display: flex;
+  align-items: center;
+}
+header {
+  padding: 1.5rem 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.95rem;
+}
+.brand {
+  font-size: 1.9rem;
+  letter-spacing: -0.065em;
+  font-weight: 800;
+  gap: 0.5rem;
+}
+.brand svg {
+  width: 2.7rem;
+}
+.context {
+  margin-left: 1.2rem;
+  padding-left: 1.2rem;
+  border-left: 1px solid var(--line);
+  color: var(--text);
+}
+.demo {
+  margin-left: auto;
+  gap: 0.5rem;
+  font-weight: 600;
+}
+.icon {
+  width: 1.3rem;
+  height: 1.3rem;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+main {
+  display: grid;
+  grid-template-columns: 42% 50%;
+  justify-content: space-between;
+  align-items: center;
+  padding: clamp(2rem, 50svh - 20rem, 9rem) 0;
+}
+h1 {
+  letter-spacing: -0.068em;
+  font-size: clamp(3rem, 6.1vw, 5rem);
+  line-height: 0.99;
+}
+h1 span {
+  color: var(--orange);
+}
+p {
+  font-size: 1.15rem;
+  line-height: 1.5;
+  color: var(--text);
+  margin-top: 1.25rem;
+  text-wrap: pretty;
+}
+form {
+  margin-top: 2rem;
+  display: grid;
+  gap: 0.65rem;
+}
+h2 {
+  font-size: 1.3rem;
+  letter-spacing: -0.03em;
+  gap: 0.75rem;
+}
+#choose {
+  font-size: 1rem;
+  letter-spacing: -0.01em;
+  margin-bottom: 0.25rem;
+}
+#choose::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--line);
+}
+button {
+  border-radius: 1rem;
+  border: 1px solid var(--line);
+  background: var(--card);
+  gap: 1rem;
+  padding: 0.85rem 1.25rem 0.85rem 0.9rem;
+  box-shadow: 0 3px 0 var(--shadow);
+  font: inherit;
+  font-size: 1.125rem;
+  letter-spacing: -0.02em;
+  font-weight: 700;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+button:hover,
+button:focus-visible {
+  border-color: currentColor;
+  box-shadow: 0 3px 0 currentColor;
+}
+button:active {
+  box-shadow: none;
+}
+button .icon:first-child {
+  background: #ffdabd;
+  color: #153933;
+  padding: 0.65rem;
+  border-radius: 0.7rem;
+  width: 2.85rem;
+  height: 2.85rem;
+}
+button[value="b"] .icon:first-child {
+  background: #d3e7ff;
+}
+button[value="warden"] .icon:first-child {
+  background: #bcebd9;
+}
+button .icon:last-child {
+  margin-left: auto;
+}
+small {
+  display: block;
+  font-size: 0.93rem;
+  font-weight: 400;
+  color: var(--text);
+  letter-spacing: normal;
+  margin-top: 0.2rem;
+}
+figure {
+  background: radial-gradient(var(--dots) 1px, transparent 1.3px) center top /
+    16px 16px;
+}
+.scene {
+  display: block;
+  width: 100%;
+}
+figcaption {
+  background: var(--paper);
+  padding: 1.5rem 6% 0;
+}
+figcaption .icon {
+  width: 1.6rem;
+  height: 1.6rem;
+  color: var(--focus);
+}
+figcaption p {
+  margin-top: 0.6rem;
+  font-size: 1.04rem;
+}
+@media (max-width: 54rem) {
+  body {
+    width: min(89%, 33rem);
+  }
+  main {
+    grid-template-columns: 100%;
+    gap: 2.5rem;
+    padding: 2rem 0;
+  }
+  .context {
+    display: none;
+  }
+  header {
+    padding: 1rem 0;
+  }
+  h1 {
+    font-size: clamp(2.6rem, 12.8vw, 4.5rem);
+  }
+  p {
+    font-size: 1.05rem;
+    margin-top: 1rem;
+  }
+  form {
+    margin-top: 1.5rem;
+  }
+  button {
+    padding: 0.75rem;
+    gap: 0.75rem;
+  }
+  figcaption {
+    padding: 1rem 0 0;
+  }
+}

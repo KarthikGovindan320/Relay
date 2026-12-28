@@ -9,12 +9,19 @@ const headers = {
 export function route(
   path: string,
   html: string,
+  css: string,
 ): { status: number; headers: Record<string, string>; body: string } {
   if (path === "/")
     return {
       status: 200,
       headers: { ...headers, "Content-Type": "text/html; charset=utf-8" },
       body: html,
+    };
+  if (path === "/styles.css")
+    return {
+      status: 200,
+      headers: { ...headers, "Content-Type": "text/css; charset=utf-8" },
+      body: css,
     };
   if (path === "/api/health")
     return {
