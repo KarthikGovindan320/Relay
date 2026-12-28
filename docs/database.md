@@ -27,3 +27,14 @@ ORDER BY enqueue_order, id;
 ```
 
 The [ledger tests](../db/tests/ledger.sql) exercise tenant keys, period bounds and adjacency, queue ordering, release and replacement with rollback, duplicate command IDs, and append-only receipts and alerts. The replacement fixture supplies the chosen plan directly. Selection policy belongs to the domain layer.
+
+## Two-client proof
+
+[The runner](../db/test.sh) launches two independent psql clients against the [race fixture](../db/tests/race.sql). Client A inserts a booking and keeps its transaction open. After A signals readiness, client B asks for the same last projector with one minute of overlap. A commits only after `pg_blocking_pids` shows it blocking another backend in the disposable database. An eight-second statement timeout fails the test if contention never occurs.
+
+| Case             | Expected result for B                                                             |
+| ---------------- | --------------------------------------------------------------------------------- |
+| Campus lock      | Wait for A, read version 1 instead of 0, roll back as stale                       |
+| No explicit lock | Insert the court and spare, then fail on the last projector with SQLSTATE `23P01` |
+
+In the second case psql exits on the expected error and PostgreSQL rolls back the open transaction on disconnect. [Post-commit assertions](../db/tests/outcome.sql) use a fresh connection to check that each campus has version 1, one winning plan, its single allocation, one receipt and one alert. Neither the losing plan nor either earlier unit reservation survives.
