@@ -84,7 +84,7 @@ function validateRequest(state: Campus, request: Book): Space | undefined {
 }
 
 /** Include unallocated plans when checking for duplicates and cancellations. */
-function activePlans(state: Campus): PlanRequest[] {
+export function activePlans(state: Campus): PlanRequest[] {
   return [
     ...state.bookings,
     ...state.pending,
@@ -99,7 +99,10 @@ function duplicates(current: PlanRequest, plan: PlanRequest): boolean {
 }
 
 /** Pair each private outcome with the warden's audit copy. */
-function notices(plan: PlanRequest, outcome: string): Campus["notices"] {
+export function notices(
+  plan: Pick<PlanRequest, "id" | "owner">,
+  outcome: string,
+): Campus["notices"] {
   const message = `${plan.id} · ${outcome}`;
   return [
     { recipient: plan.owner, message },
@@ -108,14 +111,14 @@ function notices(plan: PlanRequest, outcome: string): Campus["notices"] {
 }
 
 /** Explain a skipped plan without naming the current holder. */
-function conflictReason(conflict: Conflict): string {
+export function conflictReason(conflict: Conflict): string {
   return conflict.reason === "space-busy"
     ? "Space is busy."
     : `Available units: ${String(conflict.available)}.`;
 }
 
 /** Allocate the remaining interval against current holds, including on late approval. */
-function admit(state: Campus, plan: PlanRequest): Campus {
+export function admit(state: Campus, plan: PlanRequest): Campus {
   const remaining = { ...plan, start: Math.max(state.now, plan.start) };
   const result = allocate(remaining, state.inventory, state.bookings);
   if (result.ok)
