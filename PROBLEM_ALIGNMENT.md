@@ -1,0 +1,21 @@
+# Problem alignment
+
+Dev Duel 2027 · Focus 5 · Shared resources. This is a build contract. Rows marked planned have no passing evidence yet.
+
+| Requirement                                                                                           | Implementation target                                   | Verification                                                              |
+| ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Identify one campus workflow and its users. Explain why they would switch.                            | README, storyboard                                      | Follow the organizer, competing student and warden through one disruption |
+| Book rooms, courts and equipment without double bookings                                              | PostgreSQL allocation ledger                            | Planned parallel last-unit test, adjacent intervals, rollback             |
+| Handle duplicate entries and misuse                                                                   | Scoped identities, command IDs, daily quotas            | Planned replay, forbidden action and limit tests                          |
+| Handle no-shows and users who don't respond                                                           | Ten-minute check-in, FIFO promotion and strikes         | Planned exact-deadline clock tests                                        |
+| Handle overrides and notify displaced users                                                           | Reasoned closure, standby promotion and durable receipt | Planned release and promotion journeys                                    |
+| Work with partial adoption                                                                            | Anonymous status link in the original chat              | Planned second browser, no login or personal fields                       |
+| Explain limits and failure modes                                                                      | ADRs and README                                         | Review custody, offline and scaling limits                                |
+| Real deployed app with own backend and secure storage                                                 | Node service, PostgreSQL, Cloud Run                     | Planned live health and mobile smoke                                      |
+| Responsive, accessible UI                                                                             | Student, warden and public views                        | Planned Playwright, axe and keyboard review                               |
+| Modular documented code, efficient database, version control                                          | Strict TS, migrations, incremental commits              | npm run check and git history                                             |
+| Original work after release, credit libraries, disclose AI and use sample identities                  | README and synthetic fixtures                           | Review history, lockfile and public data                                  |
+| Register 1–4 people, follow organizer updates                                                         | Team responsibility                                     | Confirm registration and latest notices before submission                 |
+| Submit public GitHub source with setup, stack, workflow, architecture and live link                   | README                                                  | Open anonymously and rehearse clean install                               |
+| Show complete workflow in a 2–5 minute video                                                          | Demo storyboard                                         | Check recording duration and playback before Dec 29, 22:00 IST            |
+| If shortlisted, demonstrate an edge case and explain design, concurrency, abuse, failure and 10× load | Receipt and ADR walkthrough                             | Each member rehearses before Jan 9                                        |
