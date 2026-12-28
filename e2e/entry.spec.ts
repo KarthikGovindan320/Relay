@@ -80,16 +80,13 @@ test.describe("native demo form", () => {
       page,
       isMobile,
     }) => {
-      // Integration owns the handler. Observe the browser's actual outgoing form.
-      await page.route("**/api/demo", (route) =>
-        route.fulfill({ status: 204 }),
-      );
       await page.goto("/");
       const request = page.waitForRequest("**/api/demo");
       const button = page.getByRole("button", { name: role.name, exact: true });
       if (isMobile) await button.tap();
       else await button.press("Enter");
       const submission = await request;
+      await expect(page).toHaveURL(/\/app$/);
       expect(submission.url()).toBe(new URL("/api/demo", page.url()).href);
       expect(submission.method()).toBe("POST");
       expect(submission.headers()["content-type"]).toBe(

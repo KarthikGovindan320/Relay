@@ -1,4 +1,4 @@
-const headers = {
+export const headers = {
   "Content-Security-Policy":
     "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
   "X-Content-Type-Options": "nosniff",

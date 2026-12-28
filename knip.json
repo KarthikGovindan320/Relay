@@ -1,5 +1,6 @@
 {
   "entry": [
+    "server/index.ts",
     "src/main.ts",
     "tests/**/*.test.ts",
     "e2e/**/*.spec.ts",

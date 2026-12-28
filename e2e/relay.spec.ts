@@ -1,0 +1,84 @@
+import { test, expect, type Page } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+const click = async (page: Page, name: string) =>
+  page.getByRole("button", { name, exact: true }).click();
+async function audit(page: Page) {
+  const results = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+    .analyze();
+  expect(
+    results.violations.map((v) => [
+      v.id,
+      v.nodes.map((n) => [n.target, n.failureSummary]),
+    ]),
+  ).toEqual([]);
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+}
+test("live anonymous counts track an atomic handoff and stock changes the winner", async ({
+  page,
+  browser,
+}) => {
+  await page.goto("/");
+  await click(page, "Admin/Warden");
+  await audit(page);
+  const guest = await browser.newContext({
+    viewport: page.viewportSize(),
+    colorScheme: await page.evaluate(() =>
+      matchMedia("(prefers-color-scheme:dark)").matches
+        ? ("dark" as const)
+        : ("light" as const),
+    ),
+  });
+  const viewer = await guest.newPage();
+  await viewer.goto(
+    String(await page.getByText("Read-only status").getAttribute("href")),
+  );
+  await expect(viewer.getByRole("status")).toContainText("Live");
+  await expect(viewer.locator("main")).toContainText("2 of 3 free");
+  await audit(viewer);
+  await click(page, "Advance 10 minutes");
+  await expect(page.locator(".board")).toContainText("Film Club");
+  await click(page, "Student B");
+  await expect(page.locator(".notices")).toContainText("Promoted");
+  await expect(page.locator(".plans")).toContainText("P1, P2");
+  await audit(page);
+  await page.getByText("Reset demo", { exact: true }).click();
+  await click(page, "Reset with 3 projectors");
+  await click(page, "Admin/Warden");
+  await click(page, "Advance 10 minutes");
+  await expect(page.locator(".board")).toContainText("Theatre Club");
+  await expect(viewer.locator("main")).toContainText("0 of 3 free", {
+    timeout: 15000,
+  });
+  await expect(viewer.locator("main")).not.toContainText("Film Club");
+  await guest.close();
+});
+test("venue and camera approval, check-in and reasoned override", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await click(page, "Student A");
+  await page.locator("[name=space]").selectOption("auditorium");
+  await page.getByLabel("Event title").fill("Campus premiere");
+  await page.locator("[name=pool]").selectOption("camera");
+  await page.locator("[name=quantity]").selectOption("1");
+  await click(page, "Request booking");
+  const plan = page.getByRole("article", { name: "Campus premiere" });
+  await expect(plan).toContainText("Pending approval");
+  await click(page, "Admin/Warden");
+  await click(page, "Approve");
+  const code = await page.locator(".otp strong").innerText();
+  await click(page, "Student A");
+  await plan.getByLabel("Check-in code").fill(code);
+  await plan.getByRole("button", { name: "Check in" }).click();
+  await expect(plan).toContainText("Checked in");
+  await click(page, "Admin/Warden");
+  await plan.getByLabel("Override reason").fill("Electrical repairs");
+  await plan.getByRole("button", { name: "Override and cancel" }).click();
+  await click(page, "Student A");
+  await expect(page.locator(".notices")).toContainText("Electrical repairs");
+});

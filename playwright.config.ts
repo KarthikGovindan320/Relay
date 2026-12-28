@@ -6,7 +6,7 @@ export default defineConfig({
   forbidOnly: true,
   use: { baseURL, reducedMotion: "reduce" },
   webServer: {
-    command: "node dist/server/index.js",
+    command: "pg_virtualenv -v 16 -t bash db/browser.sh",
     env: { PORT: port },
     url: `${baseURL}/api/health`,
   },

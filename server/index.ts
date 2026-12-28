@@ -1,11 +1,29 @@
-import { createServer } from "node:http";
 import { readFileSync } from "node:fs";
-import { route } from "./routes.js";
+import { randomBytes } from "node:crypto";
+import { Pool } from "pg";
+import { createStore } from "./store.js";
+import { application } from "./app.js";
 import { loadConfig } from "./config.js";
-const config = loadConfig(process.env);
-const html = readFileSync("dist/public/index.html", "utf8");
-const css = readFileSync("dist/public/styles.css", "utf8");
-createServer((request, response) => {
-  const result = route(request.url ?? "", html, css);
-  response.writeHead(result.status, result.headers).end(result.body);
-}).listen(config.port, "0.0.0.0");
+const { port, secure, secret } = loadConfig(process.env);
+const pool = new Pool({
+  max: 4,
+  connectionTimeoutMillis: 5000,
+  idleTimeoutMillis: 15000,
+});
+pool.on("error", () => {
+  console.error("Database connection closed");
+});
+const assets = new Map(
+  ["index.html", "styles.css", "dashboard.css", "status.css", "live.js"].map(
+    (name) => [
+      name === "index.html" ? "/" : "/" + name,
+      readFileSync("dist/public/" + name, "utf8"),
+    ],
+  ),
+);
+application({
+  assets,
+  store: createStore(pool),
+  secure,
+  secret: secret ?? randomBytes(32).toString("hex"),
+}).listen(port, "0.0.0.0");
