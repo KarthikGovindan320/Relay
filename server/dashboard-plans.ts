@@ -42,7 +42,7 @@ function cancellation(
       <input name="reason" required maxlength="120" aria-describedby="${heading}" pattern=".*\\S.*">
     </label>
     <button aria-describedby="${heading}">${plan.owner === "warden" ? "Reopen space" : "Override and cancel"}</button>
-    ${plan.space && plan.owner !== "warden" && state.bookings.some((b) => b.id === plan.id) ? '<button name="close" value="space">Close space for this slot</button><small>Cancel releases the slot to standby. Close keeps the space unavailable until this booking ends.</small>' : ""}`,
+    ${plan.space && plan.owner !== "warden" && state.bookings.some((b) => b.id === plan.id) ? '<button name="close" value="space">Close space for this slot</button><small>Cancel releases the slot to standby. Close keeps the space unavailable until this booking ends. Issued equipment stays on loan until verified return.</small>' : ""}`,
   );
 }
 

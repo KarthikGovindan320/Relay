@@ -2,13 +2,13 @@
 
 A club can reserve a hall and two projectors together. When a no-show frees a room, the first eligible group gets its entire request at once. People following the original chat link see the change. A form leaves the organizer reconciling separate approvals, inventory and stale announcements.
 
-[Open the live demo](https://relay-standby-639026421453.asia-south1.run.app) · [Walkthrough](docs/storyboard.md)
+[Open the live demo](https://relay-standby-639026421453.asia-south1.run.app) · [Video and report](https://drive.google.com/drive/folders/1nNyVapeYFfRt871AFAMFDDvLkuf1bSSs) · [Walkthrough](docs/storyboard.md)
 
 ## Book from two devices
 
 Open **Start or join a shared desk**, name it and choose **Create desk**. The schedule starts empty. Open **Invite students** and send each student their own pass privately. On another device, open the same home page and choose **Join desk** with the pass. Request a hall with a camera. Refresh the warden’s page, approve it, then refresh the student’s page to check in.
 
-This pilot supports one browser-based warden and two student seats for 24 hours. Keep the warden browser signed in. A pass grants access to its seat until expiry. Use fictional details and share only the read-only status link in group chats.
+This pilot supports one browser-based warden and two student seats for 24 hours. Each seat can make three requests. Plan equipment returns before desk access ends. Keep the warden browser signed in. A pass grants access to its seat until expiry. Use fictional details and share only the read-only status link in group chats.
 
 ## Try the standby example
 
@@ -56,4 +56,4 @@ The example uses synthetic identities. Shared desks use signed passes and wall-c
 
 ## Credits and AI disclosure
 
-OpenAI GPT-6.3 Astra via Codex assisted with design, code, tests and documentation. Claude Opus 5.5 and Gemini 4 Neon reviewed the product direction. OpenAI Sound generated the walkthrough narration. Runtime dependencies include node-postgres and Zod. Tooling includes TypeScript, ESLint, Prettier, Knip, Vitest, fast-check, Playwright and axe-core. Exact packages and versions are in package-lock.json.
+OpenAI GPT-6.3 Astra via Codex assisted with design, code, tests and documentation. Claude Opus 5.5 and Gemini 4 Neon reviewed the product direction. Claude Opus 5.6, GPT-6.3 Astra and Gemini 4 Neon reviewed the implementation. OpenAI Sound generated the walkthrough narration. Runtime dependencies include node-postgres and Zod. Tooling includes TypeScript, ESLint, Prettier, Knip, Vitest, fast-check, Playwright and axe-core. Exact packages and versions are in package-lock.json.

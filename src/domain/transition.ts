@@ -104,7 +104,13 @@ function sweep(state: Campus, released = false): Campus {
   };
 }
 
-function cancellationMessage(role: Role, close?: string): string {
+function cancellationMessage(
+  role: Role,
+  reason: string,
+  close?: string,
+): string {
+  if (role === "warden" && !reason)
+    throw new Rejection(422, "Enter a reason for the override.");
   if (close) {
     requireWarden(role);
     return "Space closed by warden.";
@@ -136,12 +142,11 @@ function cancel(
   if (!plan) throw new Rejection(409, "This request is no longer active.");
   if (role !== "warden" && role !== plan.owner)
     throw new Rejection(403, "Only the owner or warden can cancel.");
-  if (loans(state).some((b) => b.id === plan.id))
+  // A closure replaces only the space hold. Issued tags stay in custody until verified.
+  if (!command.close && loans(state).some((b) => b.id === plan.id))
     throw new Rejection(409, "Verify equipment return before cancellation.");
   const reason = command.reason.trim();
-  if (role === "warden" && !reason)
-    throw new Rejection(422, "Enter a reason for the override.");
-  const outcome = cancellationMessage(role, command.close);
+  const outcome = cancellationMessage(role, reason, command.close);
   const bookings = state.bookings.filter(({ id }) => id !== plan.id);
   const remaining = bookings.length < state.bookings.length;
   if (command.close) bookings.push(...closeSpace(state, plan.id));

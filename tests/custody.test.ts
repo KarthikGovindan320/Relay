@@ -73,3 +73,33 @@ it("does not offer a handoff for a space alone", () => {
   );
   expect(view(state, "warden")).not.toContain("Verify handoff");
 });
+
+it("closes a room during an event without releasing its issued tags", () => {
+  const promoted = step(seed(100, false), { action: "advance", minutes: 10 });
+  const checked = step(
+    promoted,
+    { action: "checkin", id: "film", code: "123456" },
+    "b",
+  );
+  const issued = step(checked, take);
+  const close = {
+    action: "cancel",
+    close: "space",
+    id: "film",
+    reason: "Leaking roof",
+  } as const;
+  expect(() => step(issued, close, "b")).toThrow("Warden");
+  const closed = step(issued, close);
+  expect(loans(closed)).toEqual(loans(issued));
+  expect(view(closed, "b")).toContain("Leaking roof");
+  expect(view(closed, "b")).toContain("Equipment on loan");
+  expect(view(closed, "warden")).toContain("Verify return");
+  expect(statusPage(closed)).toContain("0 of 3 free");
+  expect(statusPage(closed)).not.toContain("Leaking roof");
+  const returned = step(closed, give);
+  expect(loans(returned)).toEqual([]);
+  expect(statusPage(returned)).toContain("2 of 3 free");
+  expect(returned.bookings).toContainEqual(
+    expect.objectContaining({ owner: "warden", space: "seminar", unitIds: [] }),
+  );
+});

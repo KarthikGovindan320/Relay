@@ -161,3 +161,30 @@ test("a stale student tab cannot book on behalf of a different student", async (
   await click(page, "Request booking");
   await expect(page.locator(".plans")).toContainText("Squash Court");
 });
+
+test("an emergency closure leaves issued gear with the borrower until verified return", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await click(page, "Admin/Warden");
+  await click(page, "Advance 10 minutes");
+  const code = await page.locator(".otp strong").innerText();
+  await click(page, "Student B");
+  await page.getByLabel("Check-in code").fill(code);
+  await click(page, "Check in");
+  await click(page, "Admin/Warden");
+  await page.getByLabel("Equipment tags · P1, P2").fill("P1,P2");
+  const film = page.getByRole("article", { name: "Film Club" });
+  await film.getByRole("button", { name: "Verify handoff" }).click();
+  await film.getByLabel("Override reason").fill("Leaking roof");
+  await film.getByRole("button", { name: "Close space for this slot" }).click();
+  await expect(page.locator(".board")).toContainText("Closed until");
+  await click(page, "Student B");
+  await expect(page.locator(".notices")).toContainText("Leaking roof");
+  await expect(page.getByText("Equipment on loan")).toBeVisible();
+  await click(page, "Admin/Warden");
+  await page.getByLabel("Equipment tags · P1, P2").fill("P1,P2");
+  await click(page, "Verify return");
+  await expect(page.getByText("Equipment on loan")).toHaveCount(0);
+  await expect(page.locator(".board")).toContainText("Closed until");
+});
