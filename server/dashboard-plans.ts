@@ -151,15 +151,19 @@ export function plans(state: Campus, viewer: Role): string {
 export function desk(state: Campus, otp: string): string {
   return `<section class="desk" aria-labelledby="desk">
     <div><h2 id="desk">Warden desk</h2>
-      <p>Advance the demo clock to release missed check-ins.</p>
+      <p>${state.deskName ? "Give this code to the group when they arrive." : "Advance the demo clock to release missed check-ins."}</p>
     </div>
     <div class="otp">Check-in code <strong>${escape(otp)}</strong></div>
-    ${action(
-      state.version,
-      "advance",
-      `<input type="hidden" name="minutes" value="10">
+    ${
+      state.deskName
+        ? ""
+        : action(
+            state.version,
+            "advance",
+            `<input type="hidden" name="minutes" value="10">
       <button class="primary">Advance 10 minutes</button>`,
-    )}
+          )
+    }
   </section>`;
 }
 

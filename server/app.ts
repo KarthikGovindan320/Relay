@@ -1,8 +1,8 @@
-import { randomUUID } from "node:crypto";
+import { enter } from "./access.js";
 import { createServer, type Server, type IncomingMessage } from "node:http";
-import { command, role, Rejection } from "../src/domain/campus.js";
-import { seed } from "../src/domain/seed.js";
-import { cookie, session, otp, publicId, sign } from "./session.js";
+import { command, Rejection } from "../src/domain/campus.js";
+
+import { cookie, passes, session, otp, publicId, sign } from "./session.js";
 import { current, mutate } from "./clock.js";
 import { headers, route } from "./routes.js";
 import { dashboard } from "./dashboard.js";
@@ -49,6 +49,7 @@ async function view(v: Visit): Promise<Response> {
     return page(
       dashboard(state, {
         role: user.role,
+        passes: passes(secret, user),
         otp: otp(secret, user.id, state.version),
         share,
       }),
@@ -80,47 +81,48 @@ async function form(
     req.headers.origin !== origin ||
     req.headers["content-type"] !== "application/x-www-form-urlencoded"
   )
-    throw new Rejection(403, "Submit this form from the demo.");
+    throw new Rejection(403, "Submit this form from Relay.");
   let body = "";
   req.setEncoding("utf8");
   for await (const chunk of req) {
     body += String(chunk);
     if (body.length > 4096) throw new Rejection(422, "Form too large.");
   }
-  return Object.fromEntries(new URLSearchParams(body));
-}
-function demoId(user: User, reset: boolean): string {
-  return reset ? randomUUID() : (user?.id ?? randomUUID());
-}
-async function enter(
-  v: Visit,
-  data: Record<string, string>,
-): Promise<Response> {
-  const reset = v.path === "/api/reset";
-  const selected = role.safeParse(reset ? v.user?.role : data["role"]);
-  if (!selected.success) throw new Rejection(422, "Choose a demo role.");
-  const id = demoId(v.user, reset);
-  if (id !== v.user?.id)
-    await v.store.create(id, seed(v.wall, reset && data["stock"] === "3"));
-  const response = redirect("/app");
-  response.headers["Set-Cookie"] = cookie(
-    v.secret,
-    { id, role: selected.data },
-    v.secure,
-  );
-  return response;
+  const fields = new URLSearchParams(body);
+  if (fields.size !== new Set(fields.keys()).size || fields.has("path"))
+    throw new Rejection(422, "Unexpected form fields.");
+  return Object.fromEntries(fields);
 }
 async function post(v: Visit, req: IncomingMessage): Promise<Response> {
   const data = await form(req, v.origin);
-  if (v.path === "/api/demo" || v.path === "/api/reset") return enter(v, data);
+  if (
+    ["/api/demo", "/api/reset", "/api/create", "/api/join"].includes(v.path)
+  ) {
+    const response = redirect("/app");
+    response.headers["Set-Cookie"] = cookie(
+      v.secret,
+      await enter(v, data),
+      v.secure,
+    );
+    return response;
+  }
   if (v.path !== "/api/action" || !v.user)
-    throw new Rejection(403, "Choose a demo role first.");
+    throw new Rejection(403, "Sign in first.");
+  return submit(v, v.user, data);
+}
+async function submit(
+  v: Visit,
+  user: NonNullable<User>,
+  data: Record<string, string>,
+): Promise<Response> {
   const { version, ...fields } = data;
   const parsed = command.safeParse(fields);
   if (!parsed.success || !/^\d{1,10}$/.test(version ?? ""))
     throw new Rejection(422, "Check the booking details.");
+  if (user.mode === "desk" && parsed.data.action === "advance")
+    throw new Rejection(403, "Shared desks use real time.");
   await mutate(v.store, v.secret, {
-    ...v.user,
+    ...user,
     wall: v.wall,
     version: Number(version),
     command: parsed.data,
@@ -133,11 +135,11 @@ function failure(error: unknown): Response {
     ? error.message.replaceAll("&", "&amp;").replaceAll("<", "&lt;")
     : "Please try again shortly.";
   return page(
-    `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Booking update · Relay</title><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/status.css"><main><h1>Update paused</h1><p>${message}</p><a href="/app">Refresh schedule</a><a href="/">Demo roles</a></main></html>`,
+    `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Booking update · Relay</title><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/status.css"><main><h1>Update paused</h1><p>${message}</p><a href="/app">Refresh schedule</a><a href="/">Home</a></main></html>`,
     known ? error.status : 503,
   );
 }
-/** Serve a single demo origin. No actor or campus ID is accepted from command fields. */
+/** Serve a single origin. No actor or campus ID is accepted from command fields. */
 export function application(options: Options): Server {
   let minute = 0;
   let writes = 0;
@@ -157,6 +159,10 @@ export function application(options: Options): Server {
     };
     if (req.method === "POST" && ++writes > 240) {
       res.writeHead(429, { ...headers, "Retry-After": "60" }).end();
+      return;
+    }
+    if (!["GET", "HEAD", "POST"].includes(String(req.method))) {
+      res.writeHead(405, { ...headers, Allow: "GET, HEAD, POST" }).end();
       return;
     }
     const result = req.method === "POST" ? post(visit, req) : view(visit);

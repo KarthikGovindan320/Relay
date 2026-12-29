@@ -52,7 +52,8 @@ function clubStatus(state: Campus, club: (typeof clubs)[number], free: number) {
     : `${escape(club.quantity - free)} short`;
 }
 
-function shareLinks(share: string) {
+/** Link to aggregate counts only. */
+export function shareLinks(share: string): string {
   const url = URL.parse(share);
   if (!url || !["https:", "http:"].includes(url.protocol)) return "";
   return `<nav aria-label="Share the handoff">

@@ -26,7 +26,7 @@
         <svg viewBox="0 0 24 24" aria-hidden="true" class="icon">
           <path d="M2 9 12 3l10 6H2Zm3 3v6m5-6v6m4-6v6m5-6v6M2 21h20" />
         </svg>
-        Demo campus
+        <a href="/app">My schedule</a>
       </span>
     </header>
     <main>
@@ -36,6 +36,32 @@
           When a slot opens up, Relay finds the first group on standby whose
           whole request fits.
         </p>
+        <details class="access">
+          <summary>Start or join a shared desk</summary>
+          <p>
+            One warden and two students can book together for 24 hours. Use a
+            separate browser for each role. Starting or joining replaces your
+            current session.
+          </p>
+          <form method="post" action="/api/create">
+            <label
+              >Desk name<input
+                name="name"
+                maxlength="48"
+                required
+                placeholder="Community centre" /></label
+            ><button>Create desk</button>
+          </form>
+          <form method="post" action="/api/join">
+            <label
+              >Private student pass<input
+                name="pass"
+                type="password"
+                required
+                autocomplete="off" /></label
+            ><button>Join desk</button>
+          </form>
+        </details>
         <form
           id="roles"
           tabindex="-1"
@@ -43,7 +69,7 @@
           action="/api/demo"
           aria-labelledby="choose"
         >
-          <h2 id="choose">Enter the demo as</h2>
+          <h2 id="choose">Explore a sample campus</h2>
           <button name="role" value="a" aria-describedby="request">
             <svg viewBox="0 0 24 24" aria-hidden="true" class="icon">
               <path

@@ -19,6 +19,7 @@ interface Notice {
   message: string;
 }
 export interface Campus {
+  deskName?: string;
   version: number;
   loans?: Booking[];
   now: number;

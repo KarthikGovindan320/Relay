@@ -4,7 +4,12 @@ import { statusPage } from "../server/status.js";
 import { seed } from "../src/domain/seed.js";
 const id = crypto.randomUUID();
 it("separates anonymous access, role sessions and single-version codes", () => {
-  const user = { id, role: "b" } as const;
+  const user = {
+    id,
+    role: "b",
+    mode: "demo",
+    expires: Date.now() + 60000,
+  } as const;
   const token = cookie("test", user, true);
   expect(token).toContain("; Secure");
   expect(cookie("test", user, false)).not.toContain("; Secure");

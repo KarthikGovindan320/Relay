@@ -1,12 +1,16 @@
 # Security
 
-The public demo is a simulation. Each new browser gets a random campus ID. A visitor can switch roles within that campus, including the warden. Use synthetic event information only. A real rollout needs institutional identity, staff permissions, retention limits and independent monitoring.
+Shared desks start empty. The creator holds the only warden cookie. Two reusable bearer passes grant separate student seats. They travel in form bodies and inherit the desk’s original 24-hour deadline. The server verifies that deadline and the signed role, campus and mode on every request. Separate signature purposes distinguish a pass, session, public link and command receipt. The example role switch, reset and simulated clock are unavailable to shared sessions.
+
+A copied pass can be reused until expiry. There is no individual revocation, account recovery or institutional identity check. Losing the warden cookie loses access. Expiry ends authenticated access, without deleting data or revoking anonymous count links. Use synthetic details.
+
+The sample campus is a simulation. Each new browser gets a random campus ID. A visitor can switch roles within that campus, including the warden. Use synthetic event information only. A real rollout needs institutional identity, staff permissions, retention limits and independent monitoring.
 
 | Risk                                  | Control                                                                                                                                                               | Evidence                                                                          |
 | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
 | Forwarded URL grants writes           | Separate HMAC scopes for the public count link and HttpOnly, SameSite=Lax demo cookie. Cookies require TLS in production. Public HTML omits names, codes and notices. | [Session tests](tests/session.test.ts) and [anonymous browser](e2e/relay.spec.ts) |
 | Cross-site writes or script injection | Exact Origin and form media type, HTML escaping, strict same-origin CSP with no inline code, no framing                                                               | [HTTP tests](tests/app.test.ts) and [render tests](tests/dashboard.test.ts)       |
-| Flood or malformed input              | 240 POSTs per minute per process, 4096-character encoded form limit, closed schemas. HTTP 429, 422 or 403.                                                            | [HTTP tests](tests/app.test.ts)                                                   |
+| Flood or malformed input              | 240 POSTs per minute per process, 4096-character encoded form limit, duplicate-field rejection, closed schemas. HTTP 429, 422 or 403.                                 | [HTTP tests](tests/app.test.ts)                                                   |
 | Conflicting changes                   | Row lock, stale version rejection, keyed command fingerprint and exclusion constraint. Receipts and alerts reject mutation.                                           | [Store tests](tests/store.test.ts) and [ledger](db/001_ledger.sql)                |
 | Unreturned equipment                  | Warden verifies every tag on issue and return. Overdue items remain unavailable and the borrower cannot submit another request.                                       | [Custody tests](tests/custody.test.ts)                                            |
 

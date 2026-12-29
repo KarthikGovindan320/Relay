@@ -4,6 +4,8 @@ export const headers = {
   "X-Content-Type-Options": "nosniff",
   "X-Frame-Options": "DENY",
   "Referrer-Policy": "same-origin",
+  "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+  "Cross-Origin-Opener-Policy": "same-origin",
 };
 /** Serve the built entry and health probe without exposing filesystem paths. */
 export function route(

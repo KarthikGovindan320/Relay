@@ -7,3 +7,5 @@ Browser projects in playwright.config.ts target light, dark and phone. Run npm r
 For parallel checkouts, use `E2E_PORT=4818 npm run e2e` to start a separate server for that build. The [standby suite](tests/standby.test.ts) verifies timeout, replay, eligibility and unit conservation against the [allocation contract](docs/standby.md).
 
 The CI ledger job runs `pg_virtualenv -v 16 ./db/test.sh` in a temporary PostgreSQL cluster. The [two-client proof](docs/database.md#two-client-proof) checks for actual blocking before the first commit, then verifies the losing transaction left no partial allocations. SQL assertions are separate from TypeScript coverage.
+
+The shared-desk journey opens independent browser contexts for staff and a student. It creates a desk, redeems a student pass, submits a venue request and verifies that approval reaches the student after refresh. HTTP tests check both student seats, staff-only controls, expiration, duplicate fields and method handling. The browser checks cover native forms without JavaScript and axe scans of the expanded entry and authenticated pages.

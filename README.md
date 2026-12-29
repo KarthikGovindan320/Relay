@@ -4,7 +4,15 @@ A club can reserve a hall and two projectors together. When a no-show frees a ro
 
 [Open the live demo](https://relay-standby-639026421453.asia-south1.run.app) · [Walkthrough](docs/storyboard.md)
 
-Choose **Admin/Warden** and open **Read-only status** in another tab. Advance 10 minutes. Film Club gets two projectors and the hall while Theatre Club stays on standby. Switch to **Student B** to see the confirmation. Reset with three projectors and replay to see Theatre Club win. Use synthetic data only.
+## Book from two devices
+
+Open **Start or join a shared desk**, name it and choose **Create desk**. The schedule starts empty. Open **Invite students** and send each student their own pass privately. On another device, open the same home page and choose **Join desk** with the pass. Request a hall with a camera. Refresh the warden’s page, approve it, then refresh the student’s page to check in.
+
+This pilot supports one browser-based warden and two student seats for 24 hours. Keep the warden browser signed in. A pass grants access to its seat until expiry. Use fictional details and share only the read-only status link in group chats.
+
+## Try the standby example
+
+In a separate browser, choose **Admin/Warden** and open **Read-only status** in another tab. Advance 10 minutes. Film Club gets two projectors and the hall while Theatre Club stays on standby. Switch to **Student B** to see the confirmation. Reset with three projectors and replay to see Theatre Club win. Use synthetic data only.
 
 [Requirements](PROBLEM_ALIGNMENT.md) · [Quality](CODE_QUALITY.md) · [Tests](TESTING.md) · [Security](SECURITY.md) · [Accessibility](ACCESSIBILITY.md) · [Efficiency](EFFICIENCY.md)
 
@@ -44,8 +52,8 @@ flowchart LR
 
 [Design decisions](docs/adr) cover atomicity, standby and disclosure. Every command locks its campus, verifies the version and commits the new schedule, receipt and alerts together. The allocator checks the entire interval. A ten-minute absence is settled on the next request, including a public status refresh. With no traffic, there is no background worker. The live link polls every ten seconds while open. A desk handoff requires a checked-in booking. Until physical return, a loan can outlive its time slot. A pre-existing future reservation can be delayed if its assigned unit is returned late.
 
-The demo uses synthetic identities. People who never open the link still need a human reminder.
+The example uses synthetic identities. Shared desks use signed passes and wall-clock time. People who never open the link still need a human reminder.
 
 ## Credits and AI disclosure
 
-OpenAI GPT-6.3 Astra via Codex assisted with design, code, tests and documentation. Claude Opus 5.5 and Gemini 4 Neon reviewed the product direction. Tooling includes TypeScript, ESLint, Prettier, Knip, Vitest, fast-check, Playwright and axe-core. Exact packages and versions are in package-lock.json.
+OpenAI GPT-6.3 Astra via Codex assisted with design, code, tests and documentation. Claude Opus 5.5 and Gemini 4 Neon reviewed the product direction. OpenAI Sound generated the walkthrough narration. Tooling includes TypeScript, ESLint, Prettier, Knip, Vitest, fast-check, Playwright and axe-core. Exact packages and versions are in package-lock.json.

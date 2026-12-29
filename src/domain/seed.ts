@@ -66,6 +66,23 @@ export function seed(now: number, allFree: boolean): Campus {
   };
 }
 
+/** Start with the catalog alone, without reservations or sample identities. */
+export function emptyDesk(now: number, deskName: string): Campus {
+  return {
+    ...catalog(),
+    deskName,
+    now,
+    origin: now,
+    version: 0,
+    bookings: [],
+    standby: [],
+    pending: [],
+    strikes: [],
+    notices: [],
+    events: {},
+  };
+}
+
 function catalog(): Pick<Campus, "spaces" | "inventory" | "events"> {
   return {
     events: {

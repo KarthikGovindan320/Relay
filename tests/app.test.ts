@@ -51,6 +51,7 @@ async function start(secure = false) {
     });
   return {
     get,
+    origin,
     post,
     close: () => {
       server.close();
@@ -127,4 +128,46 @@ it("settles clock deadlines on access with no double advance", async () => {
   ).toContain("film");
   expect((await current(store, "clock", 111)).now).toBe(111);
   expect((await current(store, "clock", 220)).bookings).toEqual([]);
+});
+it("separates expiring shared passes from role switching, read links and staff controls", async () => {
+  const { get, post, origin, close } = await start();
+  try {
+    const method = await fetch(origin + "/app", { method: "PUT" });
+    expect(method.status).toBe(405);
+    expect(method.headers.get("allow")).toBe("GET, HEAD, POST");
+    for (const invalid of ["role=a&role=b", "path=demo", "extra=1&role=a"])
+      expect((await post("/api/demo", invalid)).status).toBe(422);
+    const create = await post("/api/create", "name=Arts+%26+Sports");
+    const staff = String(create.headers.get("set-cookie"));
+    const html = await (await get("/app", staff)).text();
+    expect(html).toContain("Arts &amp; Sports");
+    expect(html).not.toMatch(/Advance 10|Reset demo|Theatre Club/);
+    const codes = Array.from(html.matchAll(/readonly value="([^"]+)"/g), (m) =>
+      String(m[1]),
+    );
+    expect(codes).toHaveLength(2);
+    for (const code of codes) {
+      const joined = await post("/api/join", "pass=" + code);
+      const token = String(joined.headers.get("set-cookie"));
+      const body = await (await get("/app", token)).text();
+      expect(body).toContain("New booking");
+      expect(body).not.toMatch(/Invite students|Warden desk|readonly value/);
+      expect(session(secret, token)?.id).toEqual(session(secret, staff)?.id);
+      expect((await post("/api/demo", "role=warden", token)).status).toBe(403);
+      expect((await post("/api/reset", "stock=3", token)).status).toBe(403);
+    }
+    expect(
+      (await post("/api/action", "action=advance&minutes=10&version=0", staff))
+        .status,
+    ).toBe(403);
+    expect((await post("/api/join", "pass=invalid")).status).toBe(403);
+    vi.spyOn(Date, "now").mockReturnValue(Date.now() + 86400001);
+    expect((await get("/app", staff)).status).toBe(303);
+    expect((await post("/api/join", "pass=" + String(codes[0]))).status).toBe(
+      403,
+    );
+  } finally {
+    vi.restoreAllMocks();
+    close();
+  }
 });

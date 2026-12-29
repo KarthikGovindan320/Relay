@@ -1,7 +1,8 @@
 import { role, type Role, type Campus } from "../src/domain/campus.js";
 import { labels } from "../src/domain/seed.js";
 import { escape, stamp } from "./dashboard-html.js";
-import { handoff } from "./dashboard-handoff.js";
+import { availability } from "./status.js";
+import { handoff, shareLinks } from "./dashboard-handoff.js";
 import { desk, notices, plans } from "./dashboard-plans.js";
 import { bookingForm } from "./dashboard-book.js";
 
@@ -9,9 +10,10 @@ interface View {
   role: Role;
   otp: string;
   share: string;
+  passes?: string[];
 }
 
-function header(current: Role, now: number) {
+function header(current: Role, now: number, name?: string) {
   return `<a class="skip" href="#main">Skip to dashboard</a>
     <header>
       <a class="brand" href="/">
@@ -20,13 +22,29 @@ function header(current: Role, now: number) {
           <path fill="#fa642f" d="M17 31 30 9H17l5-8h12l10 19-6 10-5-10-7 11Z"/>
         </svg>Relay
       </a>
-      <div class="clock"><b>Demo campus</b><small>${stamp(now)} IST</small></div>
-      <form method="post" action="/api/demo" aria-label="Switch demo role">
+      <div class="clock"><b>${escape(name ?? "Demo campus")}</b><small>${stamp(now)} IST</small></div>
+      ${
+        name
+          ? `<b>${labels[current]}</b><a href="/app">Refresh</a>`
+          : `<form method="post" action="/api/demo" aria-label="Switch demo role">
         ${role.options.map((id) => `<button name="role" value="${id}" aria-pressed="${String(current === id)}">${escape(labels[id])}</button>`).join("")}
-      </form>
+      </form>`
+      }
     </header>`;
 }
 
+function workspace(state: Campus, view: View) {
+  const codes = view.passes
+    ?.map(
+      (pass, i) =>
+        `<label>Student ${i === 0 ? "A" : "B"} pass<input readonly value="${escape(pass)}"></label>`,
+    )
+    .join("");
+  return `<section class="handoff"><div class="board"><div class="eyebrow">Shared desk</div><h1>Campus availability</h1>
+ <p>Refresh to see new requests and check-ins.</p>
+ ${shareLinks(view.share)}</div><div class="queue resources">${availability(state)}</div></section>
+ ${codes ? `<details class="passes"><summary>Invite students</summary><p>Send each private pass to one student. They can join from the Relay home page. Anyone with a pass can act as that student. Access ends 24 hours after creation. Keep this browser for staff access.</p>${codes}</details>` : ""}`;
+}
 const reset = `<footer>
   <details>
     <summary>Reset demo</summary>
@@ -51,9 +69,9 @@ export function dashboard(state: Campus, view: View): string {
     <link rel="stylesheet" href="/dashboard.css">
   </head>
   <body>
-    ${header(view.role, state.now)}
+    ${header(view.role, state.now, state.deskName)}
     <main id="main" tabindex="-1">
-      ${handoff(state, view.share)}
+      ${state.deskName ? workspace(state, view) : handoff(state, view.share)}
       ${view.role === "warden" ? desk(state, view.otp) : ""}
       <div class="work">
         <div>
@@ -63,7 +81,7 @@ export function dashboard(state: Campus, view: View): string {
         ${view.role === "warden" ? "" : bookingForm(state)}
       </div>
     </main>
-    ${reset}
+    ${state.deskName ? "" : reset}
   </body>
 </html>`;
 }

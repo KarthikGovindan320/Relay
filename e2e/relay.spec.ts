@@ -89,3 +89,35 @@ test("venue and camera approval, check-in and reasoned override", async ({
   await click(page, "Student A");
   await expect(page.locator(".notices")).toContainText("Electrical repairs");
 });
+test("two browsers share one schedule with separate desk and student access", async ({
+  page,
+  browser,
+}) => {
+  await page.goto("/");
+  await page.locator(".access summary").click();
+  await audit(page);
+  await page.getByLabel("Desk name").fill("Campus arts");
+  await click(page, "Create desk");
+  await page.getByText("Invite students").click();
+  await audit(page);
+  const pass = await page.getByLabel("Student A pass").inputValue();
+  const guest = await browser.newContext({ viewport: page.viewportSize() });
+  try {
+    const student = await guest.newPage();
+    await student.goto("/");
+    await student.locator(".access summary").click();
+    await student.getByLabel("Private student pass").fill(pass);
+    await click(student, "Join desk");
+    await expect(student.locator(".otp")).toHaveCount(0);
+    await student.getByLabel("Event title").fill("Poetry reading");
+    await click(student, "Request booking");
+    await expect(student.locator(".plans")).toContainText("Poetry reading");
+    await page.reload();
+    await click(page, "Approve");
+    await student.reload();
+    await expect(student.locator(".plans")).toContainText("Check in by");
+    await audit(student);
+  } finally {
+    await guest.close();
+  }
+});

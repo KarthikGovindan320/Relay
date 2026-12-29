@@ -501,3 +501,29 @@ input::placeholder {
   border-left: 0.2rem solid currentColor;
   padding-left: 0.6rem;
 }
+.resources dl {
+  margin: 0.4rem 0 1rem;
+}
+.resources dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.3rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.resources dd {
+  margin: 0;
+  font-weight: bold;
+}
+.passes {
+  padding: 1rem;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+}
+.passes label {
+  margin-top: 1rem;
+}
+.board nav {
+  flex-wrap: wrap;
+}

@@ -1,7 +1,10 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { role, type Role } from "../src/domain/campus.js";
+import { z } from "zod";
+import { Rejection, role, type Role } from "../src/domain/campus.js";
 
-interface Session {
+export interface Session {
+  mode: "demo" | "desk";
+  expires: number;
   id: string;
   role: Role;
 }
@@ -21,31 +24,57 @@ export function publicId(secret: string, token: string): string | null {
   const id = token.slice(0, 36);
   return valid(token, id + "." + sign(secret, "share", id)) ? id : null;
 }
-/** Ignore malformed or altered cookies, even if a valid share link is supplied. */
-export function session(secret: string, cookies: string): Session | null {
-  const match = /(?:^|; *)relay=([a-f0-9-]{36})\.(\w+)\.([\w-]+)(?:;|$)/.exec(
-    cookies,
-  );
-  if (!match) return null;
-  const [, id, name, mac] = match as unknown as [
-    string,
-    string,
-    string,
-    string,
-  ];
-  const parsed = role.safeParse(name);
-  if (!parsed.success || !valid(mac, sign(secret, "demo", id + "." + name)))
-    return null;
-  return { id, role: parsed.data };
+const credential = z.tuple([
+  z.uuid(),
+  role,
+  z.enum(["demo", "desk"]),
+  z.coerce.number().int().positive(),
+]);
+function encode(secret: string, user: Session, purpose: string) {
+  const value = [user.id, user.role, user.mode, user.expires].join(".");
+  return value + "." + sign(secret, purpose, value);
 }
-/** Set a host-only session for the selected simulation. */
+function decode(
+  secret: string,
+  token: string,
+  purpose: string,
+): Session | null {
+  const parts = token.split(".");
+  const mac = parts.pop();
+  const parsed = credential.safeParse(parts);
+  if (
+    !parsed.success ||
+    !valid(String(mac), sign(secret, purpose, parts.join(".")))
+  )
+    return null;
+  const [id, name, mode, expires] = parsed.data;
+  if (expires <= Date.now()) return null;
+  return { id, role: name, mode, expires };
+}
+/** Verify the scope and expiry even when a client retains a stale cookie. */
+export function session(secret: string, cookies: string): Session | null {
+  const token = /(?:^|; *)relay=([^;]+)/.exec(cookies)?.[1];
+  return token ? decode(secret, token, "session") : null;
+}
+/** Only the desk owner receives passes. Neither pass can become a staff session. */
+export function passes(secret: string, user: Session): string[] {
+  if (user.mode !== "desk" || user.role !== "warden") return [];
+  return (["a", "b"] as const).map((seat) =>
+    encode(secret, { ...user, role: seat }, "seat"),
+  );
+}
+/** Redeeming a pass preserves its absolute expiry. */
+export function redeem(secret: string, token: string): Session {
+  const user = decode(secret, token, "seat");
+  if (!user)
+    throw new Rejection(403, "This student pass is invalid or expired.");
+  return user;
+}
+/** Scope sessions to this host and require HTTPS in production. */
 export function cookie(secret: string, user: Session, secure: boolean): string {
-  const value = user.id + "." + user.role;
   return (
     "relay=" +
-    value +
-    "." +
-    sign(secret, "demo", value) +
+    encode(secret, user, "session") +
     "; Path=/; Max-Age=86400; HttpOnly; SameSite=Lax" +
     (secure ? "; Secure" : "")
   );

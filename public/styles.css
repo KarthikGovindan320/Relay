@@ -240,3 +240,36 @@ figcaption p {
     padding: 1rem 0 0;
   }
 }
+.demo a {
+  color: inherit;
+}
+.access {
+  margin-top: 1rem;
+}
+.access summary {
+  cursor: pointer;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+  padding: 0.65rem 0;
+}
+.access form {
+  margin-top: 1rem;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+}
+.access input {
+  display: block;
+  width: 100%;
+  padding: 0.8rem;
+  font: inherit;
+  border: 1px solid currentColor;
+  border-radius: 0.65rem;
+  margin-top: 0.3rem;
+}
+.access button {
+  font-size: 1rem;
+}
+.access + #roles {
+  margin-top: 1rem;
+}
