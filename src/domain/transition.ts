@@ -104,6 +104,29 @@ function sweep(state: Campus, released = false): Campus {
   };
 }
 
+function cancellationMessage(role: Role, close?: string): string {
+  if (close) {
+    requireWarden(role);
+    return "Space closed by warden.";
+  }
+  return role === "warden" ? "Cancelled by warden." : "Cancelled by owner.";
+}
+function closeSpace(state: Campus, planId: string): Campus["bookings"] {
+  const held = state.bookings.find((b) => b.id === planId);
+  if (!held?.space || held.owner === "warden")
+    throw new Rejection(409, "Only a reserved space can be closed.");
+  return [
+    {
+      ...held,
+      id: "closed-" + String(state.version + 1),
+      owner: "warden",
+      checkedIn: true,
+      pool: null,
+      quantity: 0,
+      unitIds: [],
+    },
+  ];
+}
 function cancel(
   state: Campus,
   role: Role,
@@ -118,9 +141,10 @@ function cancel(
   const reason = command.reason.trim();
   if (role === "warden" && !reason)
     throw new Rejection(422, "Enter a reason for the override.");
-  const outcome =
-    role === "warden" ? "Cancelled by warden." : "Cancelled by owner.";
+  const outcome = cancellationMessage(role, command.close);
   const bookings = state.bookings.filter(({ id }) => id !== plan.id);
+  const remaining = bookings.length < state.bookings.length;
+  if (command.close) bookings.push(...closeSpace(state, plan.id));
   const next = {
     ...state,
     bookings,
@@ -131,7 +155,7 @@ function cancel(
       ...notices(plan, `${outcome} ${reason}`.trim()),
     ],
   };
-  return sweep(next, bookings.length < state.bookings.length);
+  return sweep(next, remaining);
 }
 
 function apply(state: Campus, ctx: Context): Campus {

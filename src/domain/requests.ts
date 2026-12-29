@@ -43,12 +43,16 @@ function validateEquipment(state: Campus, request: Book): void {
     );
 }
 
+function requestedStart(now: number, request: Book) {
+  return request.start === "now" ? now : request.start;
+}
 function validateTime(
   now: number,
   request: Book,
   space: Space | undefined,
 ): void {
-  const { start, duration } = request;
+  const { duration } = request;
+  const start = requestedStart(now, request);
   if (
     !Number.isSafeInteger(start) ||
     start < now - START_TOLERANCE ||
@@ -74,6 +78,10 @@ function validateEvent(request: Book, space: Space): void {
     );
 }
 
+/** Keep every shared reservation inside the lifetime of its staff and student access. */
+export function lastMinute(state: Campus): number {
+  return (state.deskName ? state.origin : state.now) + DAY;
+}
 function validateRequest(state: Campus, request: Book): Space | undefined {
   const space = state.spaces.find(({ id }) => id === request.space);
   if (request.space && !space)
@@ -81,6 +89,8 @@ function validateRequest(state: Campus, request: Book): Space | undefined {
   validateEquipment(state, request);
   validateTime(state.now, request, space);
   if (space?.kind === "venue") validateEvent(request, space);
+  if (space?.kind === "court" && request.people > space.capacity)
+    throw new Rejection(422, "Attendance exceeds the space capacity.");
   return space;
 }
 
@@ -105,6 +115,7 @@ export function notices(
   outcome: string,
 ): Campus["notices"] {
   const message = `${plan.id} · ${outcome}`;
+  if (plan.owner === "warden") return [{ recipient: "warden", message }];
   return [
     { recipient: plan.owner, message },
     { recipient: "warden", message },
@@ -138,13 +149,8 @@ export function admit(state: Campus, plan: PlanRequest): Campus {
   };
 }
 
-/** Validate a student request before charging quota or reserving resources. */
-export function submit(state: Campus, owner: Role, request: Book): Campus {
-  if (owner === "warden")
-    throw new Rejection(403, "Only students can request bookings.");
-  requireClearance(state, owner);
-  const space = validateRequest(state, request);
-  const start = Math.max(state.now, request.start);
+function makePlan(state: Campus, owner: Role, request: Book) {
+  const start = Math.max(state.now, requestedStart(state.now, request));
   const plan: PlanRequest = {
     // Lexical ID order breaks equal enqueue times by request order.
     id: `p-${String(state.version + 1).padStart(10, "0")}`,
@@ -155,6 +161,20 @@ export function submit(state: Campus, owner: Role, request: Book): Campus {
     start,
     end: start + request.duration,
   };
+  if (state.deskName && plan.end > lastMinute(state))
+    throw new Rejection(
+      422,
+      "Choose a shorter booking that finishes before the desk expires.",
+    );
+  return plan;
+}
+/** Validate a student request before charging quota or reserving resources. */
+export function submit(state: Campus, owner: Role, request: Book): Campus {
+  if (owner === "warden")
+    throw new Rejection(403, "Only students can request bookings.");
+  requireClearance(state, owner);
+  const space = validateRequest(state, request);
+  const plan = makePlan(state, owner, request);
   if (activePlans(state).some((current) => duplicates(current, plan)))
     throw new Rejection(
       409,

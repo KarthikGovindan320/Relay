@@ -34,6 +34,7 @@ const clubs = [
 
 function roomStatus(booking: Booking | undefined) {
   if (!booking) return "Available now";
+  if (booking.owner === "warden") return "Closed until " + stamp(booking.end);
   const holder = clubs.find((club) => club.id === booking.id)?.name;
   const status = booking.checkedIn
     ? `Checked in until ${stamp(booking.end)}`

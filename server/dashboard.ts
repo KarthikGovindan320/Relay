@@ -1,4 +1,5 @@
-import { role, type Role, type Campus } from "../src/domain/campus.js";
+import type { Screen } from "./dashboard-html.js";
+import { role, type Role } from "../src/domain/campus.js";
 import { labels } from "../src/domain/seed.js";
 import { escape, stamp } from "./dashboard-html.js";
 import { availability } from "./status.js";
@@ -8,7 +9,7 @@ import { bookingForm } from "./dashboard-book.js";
 
 interface View {
   role: Role;
-  otp: string;
+  otp: string | ((plan: string) => string);
   share: string;
   passes?: string[];
 }
@@ -33,7 +34,7 @@ function header(current: Role, now: number, name?: string) {
     </header>`;
 }
 
-function workspace(state: Campus, view: View) {
+function workspace(state: Screen, view: View) {
   const codes = view.passes
     ?.map(
       (pass, i) =>
@@ -57,7 +58,9 @@ const reset = `<footer>
 </footer>`;
 
 /** Render a complete dashboard from one version of the signed-in demo campus. */
-export function dashboard(state: Campus, view: View): string {
+export function dashboard(snapshot: Screen, view: View): string {
+  const state =
+    typeof view.otp === "string" ? snapshot : { ...snapshot, code: view.otp };
   return `<!doctype html>
 <html lang="en">
   <head>

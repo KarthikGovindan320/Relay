@@ -16,7 +16,10 @@ const take = {
 } as const;
 const give = { ...take, step: "return" } as const;
 const view = (s: Campus, role: Role) =>
-  dashboard(s, { role, otp: "123456", share: "https://example.org/status" });
+  dashboard(
+    { ...s, formKey: "form" },
+    { role, otp: "123456", share: "https://example.org/status" },
+  );
 it("keeps custody until the desk verifies all tags, including after expiry", () => {
   const state = step(seed(100, false), { action: "advance", minutes: 10 });
   expect(() => step(state, take)).toThrow("Check in");

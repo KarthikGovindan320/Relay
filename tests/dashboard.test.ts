@@ -1,3 +1,6 @@
+import { transition } from "../src/domain/transition.js";
+import { statusPage } from "../server/status.js";
+import { schedule } from "../server/schedule.js";
 import { expect, it } from "vitest";
 import { dashboard } from "../server/dashboard.js";
 import { seed } from "../src/domain/seed.js";
@@ -5,6 +8,10 @@ import { settle } from "../src/domain/standby.js";
 import type { Role } from "../src/domain/campus.js";
 
 const now = Date.UTC(2026, 11, 28, 18, 25) / 60_000;
+const screen = (minute: number, all: boolean) => ({
+  ...seed(minute, all),
+  formKey: "form",
+});
 const view = {
   role: "a" as Role,
   otp: "123456",
@@ -12,7 +19,7 @@ const view = {
 };
 
 it("renders a script-free dashboard in India time with a native role switch and resets", () => {
-  const html = dashboard(seed(now, false), view);
+  const html = dashboard({ ...seed(now, false), formKey: "form" }, view);
   expect(html).toContain('<link rel="stylesheet" href="/dashboard.css">');
   expect(html).not.toMatch(/<script|<style| style=| onclick=/);
   expect(html).toContain("28 Dec, 23:55 IST");
@@ -37,7 +44,10 @@ it("renders a script-free dashboard in India time with a native role switch and 
 it.each(["javascript:alert(1)", "//relay.test"])(
   "omits unsafe share links (%s)",
   (share) => {
-    const html = dashboard(seed(now, false), { ...view, share });
+    const html = dashboard(
+      { ...seed(now, false), formKey: "form" },
+      { ...view, share },
+    );
     expect(html).not.toContain("Read-only status");
     expect(html).not.toContain("wa.me");
   },
@@ -49,7 +59,7 @@ it.each([
 ] as const)(
   "shows real projector stock and the handoff with all free = %s",
   (allFree, availability, winner) => {
-    const campus = seed(now, allFree);
+    const campus = screen(now, allFree);
     const html = dashboard(campus, view);
     expect(html).toContain("Seminar Hall 2");
     expect(html).toContain(`${availability}</strong> projectors free now`);
@@ -74,11 +84,35 @@ it.each([
 );
 
 it("only counts active loans and reflects checked-in and vacated rooms", () => {
-  const campus = seed(now, false);
+  const campus = screen(now, false);
   campus.bookings = campus.bookings.map((b) => ({ ...b, checkedIn: true }));
   expect(dashboard(campus, view)).toContain("Checked in until 29 Dec, 01:55");
   const empty = dashboard({ ...campus, now: now + 120, standby: [] }, view);
   expect(empty).toContain("Available now");
   expect(empty).toContain("3 of 3");
   expect(empty).toContain("Off standby");
+});
+
+it("shows closed slots without publishing a private reason", () => {
+  const state = transition(screen(now, false), {
+    role: "warden",
+    otp: "",
+    command: {
+      action: "cancel",
+      close: "space",
+      id: "holder",
+      reason: "Maintenance",
+    },
+  });
+  expect(statusPage(state)).toContain("Closed");
+  expect(statusPage(state)).not.toContain("Maintenance");
+  expect(schedule(state)).toContainEqual(
+    expect.objectContaining({ status: "closed" }),
+  );
+  const html = dashboard(
+    { ...state, formKey: "key" },
+    { ...view, role: "warden" },
+  );
+  expect(html).toContain("Closed until");
+  expect(html).toContain("Reopen space");
 });

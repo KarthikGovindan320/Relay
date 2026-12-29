@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import * as fc from "fast-check";
 import { Rejection, type Context } from "../src/domain/campus.js";
-import { seed } from "../src/domain/seed.js";
+import { seed, emptyDesk } from "../src/domain/seed.js";
 import { submit } from "../src/domain/requests.js";
 
 const court = {
@@ -19,6 +19,7 @@ const venue = { ...gear, space: "seminar", title: "Meeting", people: 100 };
 
 it.each([
   { space: "unknown" },
+  { people: 3 },
   { space: "" },
   { quantity: 1 },
   { pool: "unknown", quantity: 1 },
@@ -149,4 +150,22 @@ it("counts three accepted requests per owner across snapshots and resets on the 
     start: 1540,
   });
   expect(tomorrow.bookings.at(-1)?.start).toBe(1540);
+});
+
+it("bounds complete plans to the original desk lifetime, even after refreshing", () => {
+  const desk = { ...emptyDesk(100, "Club"), now: 160 };
+  expect(submit(desk, "a", { ...court, start: 1480 }).bookings[0]?.end).toBe(
+    1540,
+  );
+  for (const request of [court, venue, gear])
+    expect(() => submit(desk, "a", { ...request, start: 1481 })).toThrow(
+      "expires",
+    );
+});
+
+it("resolves Now at submission after the user spends time on a form", () => {
+  const state = { ...emptyDesk(100, "Desk"), now: 109 };
+  expect(
+    submit(state, "a", { ...court, start: "now" }).bookings[0],
+  ).toMatchObject({ start: 109, end: 169 });
 });

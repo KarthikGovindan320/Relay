@@ -1,10 +1,20 @@
-import { enter } from "./access.js";
+import { enter, parseAction } from "./access.js";
 import { createServer, type Server, type IncomingMessage } from "node:http";
-import { command, Rejection } from "../src/domain/campus.js";
+import { Rejection } from "../src/domain/campus.js";
 
-import { cookie, passes, session, otp, publicId, sign } from "./session.js";
+import {
+  cookie,
+  formKey,
+  passes,
+  session,
+  otp,
+  publicId,
+  sign,
+} from "./session.js";
 import { current, mutate } from "./clock.js";
 import { headers, route } from "./routes.js";
+import { bookingForm } from "./dashboard-book.js";
+import { escape } from "./dashboard-html.js";
 import { dashboard } from "./dashboard.js";
 import { statusPage } from "./status.js";
 import type { Store } from "./store.js";
@@ -47,12 +57,17 @@ async function view(v: Visit): Promise<Response> {
     const share =
       v.origin + "/status/" + user.id + "." + sign(secret, "share", user.id);
     return page(
-      dashboard(state, {
-        role: user.role,
-        passes: passes(secret, user),
-        otp: otp(secret, user.id, state.version),
-        share,
-      }),
+      dashboard(
+        { ...state, formKey: formKey(secret, user) },
+        {
+          role: user.role,
+          passes: passes(secret, user),
+          otp: state.deskName
+            ? (plan: string) => otp(secret, user.id, plan)
+            : otp(secret, user.id, state.version),
+          share,
+        },
+      ),
     );
   }
   if (path.startsWith("/status/")) {
@@ -115,19 +130,29 @@ async function submit(
   user: NonNullable<User>,
   data: Record<string, string>,
 ): Promise<Response> {
-  const { version, ...fields } = data;
-  const parsed = command.safeParse(fields);
-  if (!parsed.success || !/^\d{1,10}$/.test(version ?? ""))
-    throw new Rejection(422, "Check the booking details.");
-  if (user.mode === "desk" && parsed.data.action === "advance")
-    throw new Rejection(403, "Shared desks use real time.");
-  await mutate(v.store, v.secret, {
-    ...user,
-    wall: v.wall,
-    version: Number(version),
-    command: parsed.data,
-  });
-  return redirect("/app");
+  const { version, scope, input } = parseAction(user, data, v.secret);
+  try {
+    await mutate(v.store, v.secret, {
+      ...user,
+      wall: v.wall,
+      version,
+      command: input,
+    });
+    return redirect("/app");
+  } catch (error) {
+    if (
+      !(error instanceof Rejection) ||
+      input.action !== "book" ||
+      error.status === 403
+    )
+      throw error;
+    const state = await current(v.store, user.id, v.wall);
+    const form = bookingForm({ ...state, formKey: scope, draft: input });
+    return page(
+      `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Review booking · Relay</title><link rel="stylesheet" href="/dashboard.css"><main><h1>Review booking</h1><p role="alert" tabindex="-1" autofocus>${escape(error.message)} Review the start time and choices before retrying.</p>${form}<a href="/app">Refresh schedule</a></main></html>`,
+      error.status,
+    );
+  }
 }
 function failure(error: unknown): Response {
   const known = error instanceof Rejection;
@@ -152,7 +177,7 @@ export function application(options: Options): Server {
     const visit = {
       ...options,
       wall,
-      path: String(req.url),
+      path: String(req.url).replace(/\?.*$/, ""),
       user: session(options.secret, req.headers.cookie ?? ""),
       origin:
         (options.secure ? "https://" : "http://") + String(req.headers.host),

@@ -200,3 +200,19 @@ it("undoes schedule, version and receipt when the final alert write fails", asyn
   expect(await ledger.holds(pool, id)).toEqual(original);
   await ledger.verifyNoHistory(pool, id);
 });
+
+it("survives a lost PostgreSQL session in a transaction and accepts the next write", async () => {
+  // Only the disposable test cluster runs this trigger, on this fixture's connection.
+  await pool.query(`CREATE FUNCTION interrupt_fixture() RETURNS trigger LANGUAGE plpgsql AS $$
+ BEGIN
+ PERFORM pg_terminate_backend(pg_backend_pid());
+ RETURN NEW;
+ END $$;
+ CREATE TRIGGER interrupt_write BEFORE INSERT ON campus FOR EACH ROW
+ WHEN (NEW.id='interrupted') EXECUTE FUNCTION interrupt_fixture()`);
+  const state = seed(100, true);
+  await expect(store.create("interrupted", state)).rejects.toThrow();
+  expect(await store.read("interrupted")).toBeNull();
+  await store.create("recovered", state);
+  expect(await store.read("recovered")).toEqual(state);
+});

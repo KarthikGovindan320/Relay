@@ -6,7 +6,10 @@ import { dashboard } from "../server/dashboard.js";
 const now = 30_000_000;
 const otp = "004982";
 function render(role: Role, state: Campus) {
-  return dashboard(state, { role, otp, share: "https://relay.test/share" });
+  return dashboard(
+    { ...state, formKey: "form" },
+    { role, otp, share: "https://relay.test/share" },
+  );
 }
 
 function scenario() {
@@ -49,6 +52,8 @@ function submissions(html: string) {
       }
       expect(fields.get("version")).toBe("72");
       fields.delete("version");
+      expect(fields.get("scope")).toBe("form");
+      fields.delete("scope");
       if (fields.has("code")) fields.set("code", otp);
       if (form.includes("Override reason")) fields.set("reason", "Flooding");
       if (fields.has("tags")) fields.set("tags", "P3");
@@ -73,7 +78,7 @@ it("gives Student A just the active check-in, their cancellation and a valid spa
       space: "seminar",
       title: "Concert",
       people: 1,
-      start: now,
+      start: "now",
       duration: 60,
       pool: "",
       quantity: 0,
@@ -133,11 +138,14 @@ it("offers check-in only in the booking window and only once", () => {
 
 it("lists India half-hours for one day, bounded durations, capacities and gear", () => {
   const html = render("a", seed(now, true));
-  const start = /<select name="start">(.*?)<\/select>/s.exec(html)?.[1] ?? "";
+  const start =
+    /<select name="start" required>(.*?)<\/select>/s.exec(html)?.[1] ?? "";
   const values = Array.from(start.matchAll(/value="(\d+)"/g), (match) =>
     Number(match[1]),
   );
-  expect(values).toEqual(Array.from({ length: 49 }, (_, i) => now + i * 30));
+  expect(values).toEqual(
+    Array.from({ length: 48 }, (_, i) => now + (i + 1) * 30),
+  );
   const durations =
     /<select name="duration"[^>]*>(.*?)<\/select>/s.exec(html)?.[1] ?? "";
   expect(
@@ -186,4 +194,12 @@ it("links each repeated action to its own plan heading", () => {
       `aria-describedby="${String(heading)}">Override and cancel`,
     );
   }
+});
+
+it("stops offering starts that cannot fit before desk expiry", () => {
+  const s = { ...seed(100, true), deskName: "Arts", now: 1480 };
+  const html = render("a", s);
+  expect(html).toContain("Finish by");
+  expect(html).not.toContain('value="1500"');
+  expect(render("a", { ...s, now: 1481 })).toContain("Bookings closed");
 });

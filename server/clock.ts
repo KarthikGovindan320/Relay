@@ -79,7 +79,11 @@ export async function mutate(
       transition(at(state, wall), {
         role,
         command,
-        otp: otp(secret, id, version),
+        otp: otp(
+          secret,
+          id,
+          state.deskName && command.action === "checkin" ? command.id : version,
+        ),
       }),
   );
 }

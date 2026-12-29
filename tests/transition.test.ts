@@ -136,11 +136,11 @@ it("requires a reason for overrides and delivers it only to the holder and warde
   reject(state, "warden", { ...cancel, reason: "   " }, 422);
   const next = apply(state, "warden", {
     ...cancel,
-    reason: "Emergency maintenance",
+    reason: "Duplicate reservation",
   });
   expect(next.strikes).toEqual([]);
   expect(next.bookings.at(-1)?.id).toBe("film");
-  outcome(next, "a", "holder · Cancelled by warden. Emergency maintenance");
+  outcome(next, "a", "holder · Cancelled by warden. Duplicate reservation");
   reject(next, "a", cancel, 409);
 });
 
@@ -200,4 +200,35 @@ it("retires checked-in bookings, pending plans and standby without strikes or du
   expect(apply(ended, "a", { action: "tick", now: 221 }).notices).toEqual(
     ended.notices,
   );
+});
+
+it("keeps a closed space out of circulation until reopened, then promotes the first fit", () => {
+  const state = seed(100, false);
+  const close = {
+    ...cancel,
+    close: "space",
+    reason: "Electrical repairs",
+  } as const;
+  reject(state, "a", close, 403);
+  reject(state, "warden", { ...close, id: "loan" }, 409);
+  const closed = apply(state, "warden", close);
+  expect(closed.standby).toHaveLength(2);
+  expect(closed.bookings.at(-1)).toMatchObject({
+    owner: "warden",
+    space: "seminar",
+    unitIds: [],
+    end: 220,
+  });
+  outcome(closed, "a", "holder · Space closed by warden. Electrical repairs");
+  const id = "closed-1";
+  reject(closed, "warden", { ...close, id }, 409);
+  const reopened = apply(closed, "warden", {
+    ...cancel,
+    id,
+    reason: "Repair complete",
+  });
+  expect(reopened.bookings.at(-1)?.id).toBe("film");
+  expect(
+    apply(closed, "warden", { action: "tick", now: 220 }).bookings,
+  ).toEqual([]);
 });

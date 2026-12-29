@@ -74,7 +74,7 @@ it("requires production configuration and limits requests", async () => {
 it("isolates roles, rejects forged writes and supports read-only status", async () => {
   const { get, post, close } = await start();
   try {
-    expect(await (await get("/")).text()).toBe("entry");
+    expect(await (await get("/?utm_source=unstop")).text()).toBe("entry");
     expect(await (await get("/live.js")).text()).toBe("script");
     expect(await (await get("/styles.css")).text()).toBe("css");
     expect((await get("/app")).status).toBe(303);
@@ -90,17 +90,27 @@ it("isolates roles, rejects forged writes and supports read-only status", async 
     const id = String(session(secret, token)?.id);
     expect(await (await get("/app", token)).text()).toContain("Student A");
     const path = "/status/" + id + "." + sign(secret, "share", id);
-    expect(await (await get(path)).text()).toContain("2 of 3 free");
+    expect(await (await get(path + "?ref=wa")).text()).toContain("2 of 3 free");
     const warden = String(
       (await post("/api/demo", "role=warden", token)).headers.get("set-cookie"),
     );
     const act = (body: string) => post("/api/action", body, warden);
     expect((await act("action=tick&now=99")).status).toBe(422);
     expect((await act("action=advance&minutes=10")).status).toBe(422);
-    const advance = "action=advance&minutes=10&version=0";
+    const page = await (await get("/app", warden)).text();
+    const scope = /name="scope" value="([^"]+)"/.exec(page)?.[1] ?? "";
+    expect(scope).not.toBe("");
+    const advance = "action=advance&minutes=10&version=0&scope=" + scope;
+    expect((await post("/api/action", advance, token)).status).toBe(409);
+    const other = String(
+      (await post("/api/demo", "role=warden")).headers.get("set-cookie"),
+    );
+    expect((await post("/api/action", advance, other)).status).toBe(409);
     expect((await act(advance)).status).toBe(303);
     expect((await act(advance)).status).toBe(303);
-    expect((await act(advance.replace("10", "1"))).status).toBe(409);
+    expect((await act(advance.replace("minutes=10", "minutes=1"))).status).toBe(
+      409,
+    );
     expect(await (await get(path)).text()).toContain("0 of 3 free");
     const reset = await post("/api/reset", "stock=3", warden);
     expect(
@@ -168,6 +178,62 @@ it("separates expiring shared passes from role switching, read links and staff c
     );
   } finally {
     vi.restoreAllMocks();
+    close();
+  }
+});
+it("keeps shared check-in codes valid across unrelated bookings and restores stale drafts", async () => {
+  const { get, post, close } = await start();
+  try {
+    const staff = String(
+      (await post("/api/create", "name=Studio")).headers.get("set-cookie"),
+    );
+    const view = async (token: string) => (await get("/app", token)).text();
+    const codes = Array.from(
+      (await view(staff)).matchAll(/readonly value="([^"]+)"/g),
+      (m) => String(m[1]),
+    );
+    const join = async (pass: string) =>
+      String(
+        (await post("/api/join", "pass=" + pass)).headers.get("set-cookie"),
+      );
+    const a = await join(String(codes[0])),
+      b = await join(String(codes[1]));
+    const scope = async (token: string) =>
+      String(/name="scope" value="([^"]+)"/.exec(await view(token))?.[1]);
+    const book = async (token: string, space: string, version: number) =>
+      post(
+        "/api/action",
+        `action=book&space=${space}&pool=&quantity=0&people=2&title=&start=now&duration=60&scope=${await scope(token)}&version=${String(version)}`,
+        token,
+      );
+    expect((await book(a, "squash", 0)).status).toBe(303);
+    const code = /<strong>(\d{6})<\/strong>/.exec(await view(staff))?.[1];
+    expect(code).toBeTruthy();
+    expect(await view(a)).not.toContain('class="otp"');
+    expect((await book(b, "badminton", 1)).status).toBe(303);
+    const stale = await book(a, "study", 1);
+    expect(stale.status).toBe(409);
+    const draft = await stale.text();
+    expect(draft).toContain('value="study" selected');
+    expect(draft).toContain('name="version" value="2"');
+    expect(await view(staff)).toContain(
+      "<strong>" + String(code) + "</strong>",
+    );
+    const elapsed = await post(
+      "/api/action",
+      `action=book&space=study&pool=&quantity=0&people=2&title=&start=100&duration=60&scope=${await scope(a)}&version=2`,
+      a,
+    );
+    expect(elapsed.status).toBe(422);
+    expect(await elapsed.text()).toContain("choose a new time");
+    const check = await post(
+      "/api/action",
+      `action=checkin&id=p-0000000001&code=${String(code)}&version=2&scope=${await scope(a)}`,
+      a,
+    );
+    expect(check.status).toBe(303);
+    expect(await view(a)).toContain("Checked in");
+  } finally {
     close();
   }
 });

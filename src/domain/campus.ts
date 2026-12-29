@@ -50,7 +50,7 @@ export const command = z.discriminatedUnion("action", [
     space: id.or(z.literal("")),
     pool: id.or(z.literal("")),
     quantity: number,
-    start: number,
+    start: z.union([z.literal("now"), number]),
     duration: number,
     title: z.string().trim().max(60),
     people: number,
@@ -58,6 +58,7 @@ export const command = z.discriminatedUnion("action", [
   z.strictObject({ action: z.literal("approve"), id }),
   z.strictObject({
     action: z.literal("cancel"),
+    close: z.literal("space").optional(),
     id,
     reason: z.string().trim().max(120),
   }),

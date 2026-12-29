@@ -65,6 +65,11 @@ test("venue and camera approval, check-in and reasoned override", async ({
   await page.locator("[name=space]").selectOption("auditorium");
   await page.getByLabel("Event title").fill("Campus premiere");
   await page.locator("[name=pool]").selectOption("camera");
+  await click(page, "Request booking");
+  await expect(page.getByRole("alert")).toContainText("valid quantity");
+  await expect(page.getByLabel("Event title")).toHaveValue("Campus premiere");
+  await expect(page.locator("[name=pool]")).toHaveValue("camera");
+  await audit(page);
   await page.locator("[name=quantity]").selectOption("1");
   await click(page, "Request booking");
   const plan = page.getByRole("article", { name: "Campus premiere" });
@@ -117,7 +122,42 @@ test("two browsers share one schedule with separate desk and student access", as
     await student.reload();
     await expect(student.locator(".plans")).toContainText("Check in by");
     await audit(student);
+    const code = await page.locator(".otp strong").innerText();
+    await student.getByLabel("Check-in code").fill(code);
+    await click(student, "Check in");
+    await expect(student.locator(".plans")).toContainText("Checked in");
   } finally {
     await guest.close();
   }
+});
+
+test("maintenance closes the slot until staff reopen it", async ({ page }) => {
+  await page.goto("/");
+  await click(page, "Admin/Warden");
+  const plan = page.getByRole("article", { name: "Debate Society" });
+  await plan.getByLabel("Override reason").fill("Roof leak");
+  await click(page, "Close space for this slot");
+  await expect(page.locator(".board")).toContainText("Closed until");
+  await audit(page);
+  const closed = page.locator("article").filter({ hasText: "Reopen space" });
+  await closed.getByLabel("Override reason").fill("Cleared");
+  await click(page, "Reopen space");
+  await expect(page.locator(".board")).toContainText("Film Club");
+});
+test("a stale student tab cannot book on behalf of a different student", async ({
+  page,
+  context,
+}) => {
+  await page.goto("/");
+  await click(page, "Student A");
+  const other = await context.newPage();
+  await other.goto("/app");
+  await click(other, "Student B");
+  await page.locator("[name=space]").selectOption("squash");
+  await click(page, "Request booking");
+  await expect(page.getByRole("main")).toContainText("different desk or role");
+  await page.getByText("Refresh schedule").click();
+  await page.locator("[name=space]").selectOption("squash");
+  await click(page, "Request booking");
+  await expect(page.locator(".plans")).toContainText("Squash Court");
 });

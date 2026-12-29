@@ -79,8 +79,20 @@ export function cookie(secret: string, user: Session, secure: boolean): string {
     (secure ? "; Secure" : "")
   );
 }
-/** Rotate the six-digit desk code after every successful change. */
-export function otp(secret: string, id: string, version: number): string {
+/** Tie an open form to the desk and role that rendered it, even across tabs. */
+export function formKey(secret: string, user: Session): string {
+  return sign(
+    secret,
+    "form",
+    JSON.stringify([user.id, user.role, user.mode, user.expires]),
+  );
+}
+/** Shared codes follow a booking. The role-switching example uses the schedule version. */
+export function otp(
+  secret: string,
+  id: string,
+  version: number | string,
+): string {
   return String(
     Buffer.from(
       sign(secret, "desk", id + "." + String(version)),

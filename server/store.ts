@@ -27,6 +27,13 @@ async function transaction(
   run: (client: PoolClient) => Promise<void>,
 ) {
   const client = await pool.connect();
+  // pg-pool listens only while a client is idle. During checkout the pending
+  // query rejects on disconnect and the client also emits an error event.
+  let disconnected = false;
+  const onDisconnect = () => {
+    disconnected = true;
+  };
+  client.on("error", onDisconnect);
   let discard = true;
   try {
     await client.query("BEGIN ISOLATION LEVEL READ COMMITTED");
@@ -41,7 +48,8 @@ async function transaction(
     throw error;
   } finally {
     // A failed rollback must never return a broken session to the pool.
-    client.release(discard);
+    client.off("error", onDisconnect);
+    client.release(discard || disconnected);
   }
 }
 

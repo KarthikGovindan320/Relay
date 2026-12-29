@@ -9,7 +9,12 @@ export function schedule(
   return [
     ...state.bookings.map((request) => ({
       request,
-      status: request.checkedIn ? "checked_in" : "confirmed",
+      status:
+        request.owner === "warden"
+          ? "closed"
+          : request.checkedIn
+            ? "checked_in"
+            : "confirmed",
     })),
     ...state.pending.map((request) => ({ request, status: "pending" })),
     ...state.standby.map(({ plan, enqueuedAt }) => ({

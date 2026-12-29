@@ -4,6 +4,7 @@ export default [
   {
     ignores: [
       ".local-docs/**",
+      "reports/**",
       "**/*.js",
       "**/*.mjs",
       "dist/**",

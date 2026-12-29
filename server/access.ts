@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
-import { Rejection, role } from "../src/domain/campus.js";
+import { command, Rejection, role } from "../src/domain/campus.js";
 import { emptyDesk, seed } from "../src/domain/seed.js";
-import { redeem, type Session } from "./session.js";
+import { formKey, redeem, type Session } from "./session.js";
 import type { Store } from "./store.js";
 
 const entry = z.union([
@@ -60,4 +60,24 @@ async function example(
     seed(v.wall, "stock" in input && input.stock === "3"),
   );
   return { ...base, mode: "demo", role: selected };
+}
+
+/** Bind validated actions to the desk and role that rendered the form. */
+export function parseAction(
+  user: Session,
+  data: Record<string, string>,
+  secret: string,
+): { version: number; scope: string; input: z.infer<typeof command> } {
+  const { version, scope, ...fields } = data;
+  const parsed = command.safeParse(fields);
+  if (!parsed.success || !/^\d{1,10}$/.test(version ?? ""))
+    throw new Rejection(422, "Check the booking details.");
+  if (user.mode === "desk" && parsed.data.action === "advance")
+    throw new Rejection(403, "Shared desks use real time.");
+  if (scope !== formKey(secret, user))
+    throw new Rejection(
+      409,
+      "This form belongs to a different desk or role. Refresh before continuing.",
+    );
+  return { version: Number(version), scope, input: parsed.data };
 }

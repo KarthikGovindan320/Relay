@@ -10,7 +10,7 @@ export function availability(state: Campus): string {
     [...current, ...loans(state)].flatMap((b) => b.unitIds),
   );
   const rooms = state.spaces.map((s) =>
-    row(s.name, current.some((b) => b.space === s.id) ? "In use" : "Available"),
+    row(s.name, roomState(current.find((b) => b.space === s.id)?.owner)),
   );
   const pools = [...new Set(state.inventory.map((u) => u.pool))];
   const gear = pools.map((pool) => {
@@ -38,6 +38,10 @@ export function statusPage(state: Campus): string {
  <section aria-label="Current availability"><p>Updated · ${time} IST</p>
  ${availability(state)}</section>
  <a href="">Refresh now</a> <a href="/">Open Relay</a></main></body></html>`;
+}
+function roomState(owner?: string) {
+  if (owner === "warden") return "Closed";
+  return owner ? "In use" : "Available";
 }
 function row(name: string, value: string): string {
   return `<div><dt>${escape(name)}</dt><dd>${value}</dd></div>`;

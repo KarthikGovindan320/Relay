@@ -1,4 +1,5 @@
-import type { Context } from "../src/domain/campus.js";
+import { labels } from "../src/domain/seed.js";
+import { role, type Campus, type Context } from "../src/domain/campus.js";
 
 const millisecondsPerMinute = 60_000;
 const india = new Intl.DateTimeFormat("en-GB", {
@@ -24,13 +25,25 @@ export function escape(value: string | number): string {
     .replaceAll("'", "&#39;");
 }
 
+/** Display the same student names on bookings and custody records. */
+export function ownerName(owner: string): string {
+  const identity = role.safeParse(owner);
+  return escape(identity.success ? labels[identity.data] : owner);
+}
+
+export interface Screen extends Campus {
+  draft?: Extract<Context["command"], { action: "book" }>;
+  code?: (plan: string) => string;
+  formKey: string;
+}
 /** Bind every write to the snapshot the user actually saw. */
 export function action(
-  version: number,
+  { version, formKey }: Screen,
   name: Exclude<Context["command"]["action"], "tick">,
   fields: string,
 ): string {
   return `<form method="post" action="/api/action" class="${name}">
+    <input type="hidden" name="scope" value="${escape(formKey)}">
     <input type="hidden" name="version" value="${escape(version)}">
     <input type="hidden" name="action" value="${name}">
     ${fields}
