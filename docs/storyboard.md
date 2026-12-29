@@ -1,16 +1,23 @@
-# Who gets the empty room?
+# Relay walkthrough
 
-1. An empty seminar room is marked booked in the group chat.
-2. Show the warden-approved film club request for the room and two projectors.
-3. Open its read-only status on a phone.
-4. Show an earlier waiting group that needs three units. Only two are free.
-5. Advance the isolated demo clock to the ten-minute check-in deadline.
-6. The original holder misses check-in. Record the strike once.
-7. The earlier group stays queued. The film club gets the room and both units together.
-8. The same phone link updates. The private receipt explains the skip.
-9. Repeat with three available units. The earlier request wins.
-10. Try a court or an equipment-only request using the same booking rules.
+[Open Relay](https://relay-standby-639026421453.asia-south1.run.app) in a fresh browser profile. All names and events are fictional.
 
-Ring 1 covers atomic booking, approvals, expiry, standby, alerts, public status and first deployment.
-Ring 2 finishes verified custody, overdue lockout, usability review, recording and rehearsal.
-Ring 3 permits an isolated optional recovery planner only if all required work passes with over 15% time left. Freeze Dec 29 at 20:30 IST.
+## Who gets the hall?
+
+A club needs a room and two projectors for a screening. In the group chat, one volunteer confirms the room, another checks a spreadsheet for gear, and anyone looking at yesterday’s message sees the wrong availability. A cancelled reservation can sit empty while the next group waits for a reply.
+
+1. Choose **Admin/Warden**. Seminar Hall 2 has an absent holder. Theatre Club is first on standby and needs three projectors. Film Club needs two. A third projector is already reserved.
+2. Choose **Advance 10 minutes**. The holder misses check-in. Film gets the hall, P1 and P2 together. Theatre keeps its place. The simulation advances the same deadline logic used by the shared desk.
+3. Switch to **Student B** for the confirmation. Open **Read-only status**. The original group link shows zero projectors free without exposing the booking or check-in code.
+4. Return to the schedule and choose **Student A**. Request the Open Air Auditorium for Campus Premiere, 160 people, two hours and one camera. A pending request holds nothing.
+5. Switch to **Admin/Warden** and approve. Read the desk code. As **Student A**, check in before the deadline. Return to the desk and verify camera C1 on issue and again on return. Return closes the loan. The reservation continues until cancellation or expiry.
+
+## Check the rule independently
+
+Reset with three projectors and advance ten minutes. Theatre now gets the complete booking. The only changed input is available inventory. A larger request can keep waiting under scarcity.
+
+## Try separate devices
+
+Create a shared desk on a fresh browser. Send one private pass to each student. They can request a court, study room, equipment or venue bundle. Refresh the warden view to review pending events. Shared desks use elapsed time and have no simulated clock or role switch.
+
+[Request path and transaction boundary](../CODE_QUALITY.md) · [Database race proof](database.md) · [Access limits](../SECURITY.md)

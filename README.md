@@ -56,4 +56,4 @@ The example uses synthetic identities. Shared desks use signed passes and wall-c
 
 ## Credits and AI disclosure
 
-OpenAI GPT-6.3 Astra via Codex assisted with design, code, tests and documentation. Claude Opus 5.5 and Gemini 4 Neon reviewed the product direction. OpenAI Sound generated the walkthrough narration. Tooling includes TypeScript, ESLint, Prettier, Knip, Vitest, fast-check, Playwright and axe-core. Exact packages and versions are in package-lock.json.
+OpenAI GPT-6.3 Astra via Codex assisted with design, code, tests and documentation. Claude Opus 5.5 and Gemini 4 Neon reviewed the product direction. OpenAI Sound generated the walkthrough narration. Runtime dependencies include node-postgres and Zod. Tooling includes TypeScript, ESLint, Prettier, Knip, Vitest, fast-check, Playwright and axe-core. Exact packages and versions are in package-lock.json.
