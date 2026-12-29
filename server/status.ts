@@ -1,3 +1,4 @@
+import { returnsOnly } from "../src/domain/members.js";
 import { loans } from "../src/domain/custody.js";
 import type { Campus } from "../src/domain/campus.js";
 import { escape } from "./dashboard-html.js";
@@ -23,6 +24,8 @@ export function availability(state: Campus): string {
         " free",
     );
   });
+  if (returnsOnly(state))
+    return `<h2>Bookings have ended</h2><p>This desk is closed. Equipment counts reflect returns only.</p><h2>Equipment</h2><dl>${gear.join("")}</dl>`;
   return `<h2>Spaces</h2><dl>${rooms.join("")}</dl><h2>Equipment</h2><dl>${gear.join("")}</dl>`;
 }
 /** Keep workspace names private on the public link. */
@@ -35,7 +38,7 @@ export function statusPage(state: Campus): string {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Campus availability · Relay</title><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/status.css"><script type="module" src="/live.js" defer></script></head>
  <body><header><strong class="brand">Relay</strong>Campus · Read only</header>
  <main><h1>Campus availability</h1><p role="status">Refresh for the latest counts.</p>
- <section aria-label="Current availability"><p>Updated · ${time} IST</p>
+ <section aria-label="Current availability"${returnsOnly(state) ? ' data-closed="true"' : ""}><p>Updated · ${time} IST</p>
  ${availability(state)}</section>
  <a href="">Refresh now</a> <a href="/">Open Relay</a></main></body></html>`;
 }

@@ -45,8 +45,17 @@ function patch(snapshot: Document, selector: string) {
   const panel = document.querySelector(selector);
   const next = snapshot.querySelector(selector);
   if (!panel || !next) return false;
-  const open = panel.querySelector("details[open]");
-  if (open) next.querySelector("details")?.setAttribute("open", "");
+  // Seat indices are stable even when a new invitation appears at the top.
+  if (panel.querySelector("details.passes[open]"))
+    next.querySelector("details.passes")?.setAttribute("open", "");
+  for (const pass of next.querySelectorAll<HTMLDetailsElement>(
+    "details[data-seat]",
+  ))
+    pass.open = Boolean(
+      panel.querySelector(
+        `details[data-seat="${String(pass.dataset["seat"])}"][open]`,
+      ),
+    );
   if (panel.isEqualNode(next)) return false;
   if (busy(panel)) return !copyBookingVersion(panel, next);
   panel.replaceWith(next);

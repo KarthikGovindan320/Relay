@@ -42,7 +42,7 @@ function invitations(state: Screen, passes: string[]) {
   const codes = passes
     .map(
       (pass, i) =>
-        `<details${i === passes.length - 1 ? ' id="new-seat"' : ""}><summary>Reveal pass for ${ownerName(state, String(roster[i]))}</summary><label>${ownerName(state, String(roster[i]))} pass<input readonly value="${escape(pass)}"></label></details>`,
+        `<details data-seat="${escape(i)}"${i === passes.length - 1 ? ' id="new-seat"' : ""}><summary>Reveal pass for ${ownerName(state, String(roster[i]))}</summary><label>${ownerName(state, String(roster[i]))} pass<input readonly value="${escape(pass)}"></label></details>`,
     )
     .reverse()
     .join("");

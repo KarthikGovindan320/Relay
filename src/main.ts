@@ -11,7 +11,10 @@ async function refresh(): Promise<void> {
       .querySelector("section");
     if (!response.ok || !next) throw Error();
     document.querySelector("section")?.replaceWith(next);
-    if (message) message.textContent = "Live · Updates every 10 seconds";
+    if (message)
+      message.textContent = next.dataset["closed"]
+        ? "Desk closed · Equipment counts update every 10 seconds"
+        : "Live · Updates every 10 seconds";
   } catch {
     if (message)
       message.textContent =

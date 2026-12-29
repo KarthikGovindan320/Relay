@@ -145,6 +145,8 @@ it("keeps focused inputs and edited actions on their original revision, only adv
   const details = { setAttribute: vi.fn() };
   const codes = panel();
   codes.querySelector.mockReturnValueOnce(details);
+  const pass = { dataset: { seat: "1" }, open: false };
+  codes.querySelectorAll.mockReturnValue([pass]);
   Object.assign(current, {
     ".work > .request": booking,
     "#schedule": plan,
@@ -159,6 +161,7 @@ it("keeps focused inputs and edited actions on their original revision, only adv
   });
   await tick();
   expect(version.value).toBe("2");
+  expect(pass.open).toBe(true);
   expect(details.setAttribute).toHaveBeenCalledWith("open", "");
   expect(status.textContent).toContain("Refresh before");
   for (const held of [booking, plan, maintenance])

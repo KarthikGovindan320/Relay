@@ -16,7 +16,7 @@ For the standby scan, measure queue depth and query plans before increasing demo
 
 ## Integrated service
 
-All static assets together cost 9,907 bytes gzipped in the integrated build. Dashboard and status HTML are generated per request and excluded from that static budget. Status readers poll once every ten seconds per open page. At 100 concurrent readers, expect about ten snapshot reads per second before interactive traffic. A deadline triggers a write on access. The demo caps Cloud Run at three instances with four pooled database connections each.
+All static assets together cost 10,047 bytes gzipped in the integrated build. Dashboard and status HTML are generated per request and excluded from that static budget. Status readers poll once every ten seconds per open page. At 100 concurrent readers, expect about ten snapshot reads per second before interactive traffic. A deadline triggers a write on access. The demo caps Cloud Run at three instances with four pooled database connections each.
 
 A command rebuilds the small live schedule and appends the new receipts and alerts. Large campus histories would make snapshot reads and full rewrites expensive. At ten times the load, measure lock waits, snapshot size, query latency and database connections. Move historical notices out of the live snapshot and update only changed allocations before increasing the connection limit.
 

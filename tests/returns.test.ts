@@ -120,9 +120,11 @@ it("allows only verified late returns after the desk closes, then expires staff 
   const verify = (tag: string) =>
     act(staff, desk, custody + "&step=return&tags=" + tag);
   expect((await verify("P1")).status).toBe(422);
-  expect(await (await fetch(status)).text()).toContain(
-    "camera</dt><dd>0 of 1 free",
-  );
+  const closed = await (await fetch(status)).text();
+  expect(closed).toContain("camera</dt><dd>0 of 1 free");
+  expect(closed).toContain("Bookings have ended");
+  expect(closed).toContain('data-closed="true"');
+  expect(closed).not.toContain("Available");
   clock.mockReturnValue(start + 31 * day - 1);
   expect((await get(staff)).status).toBe(200);
   expect((await verify("C1")).status).toBe(303);

@@ -17,6 +17,11 @@ test("a named third student books privately with a distinct pass", async ({
   await expect(added).toBeHidden();
   await page.getByText("Reveal pass for Mira").click();
   await expect(added).toBeVisible();
+  await expect(page.locator("#sync")).toContainText("Live ·", {
+    timeout: 12000,
+  });
+  await expect(page.locator("#sync")).not.toContainText("Schedule changed");
+  await page.locator("h1").click();
   await expect(page.getByLabel("Student A pass")).toHaveValue(first);
   expect(
     (
@@ -42,6 +47,8 @@ test("a named third student books privately with a distinct pass", async ({
       timeout: 12000,
     });
     await expect(page.locator("#schedule")).toContainText("Squash Court");
+    await expect(added).toBeVisible();
+    await expect(page.getByLabel("Student A pass")).toBeHidden();
   } finally {
     await guest.close();
   }

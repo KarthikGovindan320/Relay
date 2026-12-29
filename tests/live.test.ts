@@ -10,13 +10,13 @@ it("keeps the previous counts on failure and resumes polling after recovery", as
   vi.useFakeTimers();
   const message = { textContent: "" };
   const replaceWith = vi.fn();
-  const next = { textContent: "Two cameras" };
+  const next = { dataset: { closed: "" }, textContent: "Two cameras" };
   const request = vi
     .fn()
     .mockRejectedValueOnce(new Error("offline"))
     .mockResolvedValueOnce(new Response("unavailable", { status: 503 }))
     .mockResolvedValueOnce(new Response("missing"))
-    .mockResolvedValue(new Response("counts"));
+    .mockImplementation(() => Promise.resolve(new Response("counts")));
   vi.stubGlobal("fetch", request);
   vi.stubGlobal("location", { href: "https://campus.test/status/one" });
   vi.stubGlobal("document", {
@@ -39,6 +39,9 @@ it("keeps the previous counts on failure and resumes polling after recovery", as
   await vi.advanceTimersByTimeAsync(10000);
   expect(replaceWith).toHaveBeenCalledWith(next);
   expect(message.textContent).toContain("Live");
+  next.dataset.closed = "true";
+  await vi.advanceTimersByTimeAsync(10000);
+  expect(message.textContent).toContain("Desk closed");
   expect(request).toHaveBeenLastCalledWith(
     "https://campus.test/status/one",
     expect.objectContaining({ cache: "no-store" }),
