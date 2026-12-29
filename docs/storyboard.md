@@ -2,19 +2,22 @@
 
 [Open Relay](https://relay-standby-639026421453.asia-south1.run.app) in a fresh browser profile. All names and events are fictional.
 
-## Who gets the hall?
+## “Are we still on for six?”
 
-A club needs a room and two projectors for a screening. In the group chat, one volunteer confirms the room, another checks a spreadsheet for gear, and anyone looking at yesterday’s message sees the wrong availability. A cancelled reservation can sit empty while the next group waits for a reply.
+Film Club needs Seminar Hall 2 and two projectors. Eighty people are waiting. Monday’s Google Form receipt proves the organiser asked. WhatsApp says Debate Society booked the room, but nobody from Debate has arrived. Theatre asked for standby first. Can it use the hall? Only the equipment sheet tells you that Media Club still has projector P3.
 
-1. Choose **Admin/Warden**. Seminar Hall 2 has an absent holder. Theatre Club is first on standby and needs three projectors. Film Club needs two. A third projector is already reserved.
-2. Choose **Advance 10 minutes**. The holder misses check-in. Film gets the hall, P1 and P2 together. Theatre keeps its place. The simulation advances the same deadline logic used by the shared desk.
-3. Switch to **Student B** for the confirmation. Open **Read-only status**. The original group link shows zero projectors free without exposing the booking or check-in code.
-4. Return to the schedule and choose **Student A**. Request the Open Air Auditorium for Campus Premiere, 160 people, two hours and one camera. A pending request holds nothing.
-5. Switch to **Admin/Warden** and approve. Read the desk code. As **Student A**, check in before the deadline. Return to the desk and verify camera C1 on issue and again on return. Return closes the loan. The reservation continues until cancellation or expiry.
+## Who can use the hall?
 
-## Check the rule independently
+1. Choose **Admin/Warden**. Both standby requests have approval. Theatre needs three projectors and Film needs two. Open **Read-only status** in another tab and leave it open.
+2. Choose **Advance 10 minutes**. Debate misses check-in. The same deadline rule runs on a shared desk when someone next opens or refreshes it.
+3. Choose **Student B**. Film has the hall, P1 and P2. Theatre keeps its place. The original status link now shows zero free. Post that link in WhatsApp so the next reader sees current availability without seeing anyone’s check-in code.
+4. Choose **Reset demo** → **Reset with 3 projectors**. As **Admin/Warden**, advance ten minutes again. This time Theatre gets the hall. Queue order stayed the same. The extra projector made the first request possible.
 
-Reset with three projectors and advance ten minutes. Theatre now gets the complete booking. The only changed input is available inventory. A larger request can keep waiting under scarcity.
+## From a request to a returned camera
+
+1. As **Student A**, request the Open Air Auditorium for Campus Premiere, 160 people, two hours and one camera. **Pending** means what the Google Form receipt meant. The request arrived and nothing is reserved yet.
+2. As **Admin/Warden**, approve the event. Relay checks the hall and camera together. Read the desk code. As **Student A**, check in before the deadline.
+3. Back at the desk, verify camera C1 on issue and again on return. That’s how the next organiser knows which camera is back. Returning it closes the loan. The room stays booked until cancellation or expiry.
 
 ## Try separate devices
 

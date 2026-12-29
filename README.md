@@ -1,18 +1,32 @@
 # Relay
 
-A club can reserve a hall and two projectors together. When a no-show frees a room, the first eligible group gets its entire request at once. People following the original chat link see the change. A form leaves the organizer reconciling separate approvals, inventory and stale announcements.
+**Relay is a campus booking app for rooms, sports courts and shared equipment.** A club can reserve a venue and the gear it needs in one request. If the first group misses check-in, Relay works out who can actually use the time that’s left.
 
 [Open the live demo](https://relay-standby-639026421453.asia-south1.run.app) · [Video and report](https://drive.google.com/drive/folders/1nNyVapeYFfRt871AFAMFDDvLkuf1bSSs) · [Walkthrough](docs/storyboard.md)
+
+## “Are we still on for six?”
+
+You run Film Club. Eighty people are waiting for an answer. You need Seminar Hall 2 and two projectors for tonight’s screening.
+
+- **Monday · Google Forms.** You request the hall. The receipt says your response was recorded. You still don’t know whether you can announce the screening.
+- **6 pm · WhatsApp.** The warden gave the hall to Debate Society. Nobody’s there. You scroll back to find out who asked next. Theatre Club did, but they need three projectors.
+- **6:10 pm · Equipment sheet.** A volunteer checks the cupboard. Media Club still has one projector. Two are available. By the time someone confirms both the hall and the gear, how much of the screening slot will be left?
+
+In Relay, the warden has already approved both clubs’ requests. When Debate misses the ten-minute check-in window, Relay checks the queue against the equipment that’s free. **Film Club gets the hall and projectors P1 and P2 together.** Theatre keeps its place. If all three projectors were back, Theatre would get the booking instead.
+
+The campus can keep its WhatsApp group. Share one read-only link there and the next person to open it sees current availability, without a login, student names or check-in codes.
+
+## Try both outcomes in a minute
+
+1. [Open Relay](https://relay-standby-639026421453.asia-south1.run.app) and choose **Admin/Warden**. Open **Read-only status** in a second tab. Two projectors are free.
+2. Choose **Advance 10 minutes**, then **Student B**. Look for Film Club’s confirmation and the two equipment tags. The original link now shows zero free.
+3. Choose **Reset demo** → **Reset with 3 projectors**. As **Admin/Warden**, advance ten minutes again. Theatre gets the room this time. Reset creates a separate campus, so the first link still describes the original one.
 
 ## Book from two devices
 
 Open **Start or join a shared desk**, name it and choose **Create desk**. The schedule starts empty. Open **Invite students** and send each student their own pass privately. On another device, open the same home page and choose **Join desk** with the pass. Request a hall with a camera. Approve it on the warden’s page and check in on the student’s device. Both pages check for updates every four seconds. With JavaScript disabled, use Refresh.
 
 The warden can add named seats up to 100 students, including the two starter seats. Each seat can make three requests during the desk’s 24 hours. Use **Schedule maintenance** to block an empty space without displacing anyone. On new desks, the original warden browser can verify late returns for another 30 days. Keep that browser signed in and use a separate profile for other desks. A pass grants access to its seat until expiry. Use fictional details and share only the read-only status link in group chats.
-
-## Try the standby example
-
-In a separate browser, choose **Admin/Warden** and open **Read-only status** in another tab. Advance 10 minutes. Film Club gets two projectors and the hall while Theatre Club stays on standby. Switch to **Student B** to see the confirmation. Reset with three projectors and replay to see Theatre Club win. Use synthetic data only.
 
 [Requirements](PROBLEM_ALIGNMENT.md) · [Quality](CODE_QUALITY.md) · [Tests](TESTING.md) · [Security](SECURITY.md) · [Accessibility](ACCESSIBILITY.md) · [Efficiency](EFFICIENCY.md)
 
