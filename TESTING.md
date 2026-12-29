@@ -1,6 +1,6 @@
 # Testing
 
-npm run coverage runs Vitest with V8 on all TypeScript under src and server. Each of statements, lines, branches and functions must reach 100%. Only declarations and composition roots src/main.ts and server/index.ts are excluded. tests/interval.test.ts exercises adjacent, overlapping and symmetric intervals. tests/quality.test.ts enforces source boundaries.
+npm run coverage runs Vitest with V8 on all TypeScript under src and server. Each of statements, lines, branches and functions must reach 100%. Only declarations and the Node process entry point server/index.ts are excluded. The browser polling tests simulate a network outage, an HTTP error, missing content, a slow response and recovery. tests/interval.test.ts exercises adjacent, overlapping and symmetric intervals. tests/quality.test.ts enforces source boundaries.
 
 Browser projects in playwright.config.ts target light, dark and phone. Run npm run build then npm run e2e against a fresh PostgreSQL cluster. Run `RELAY_URL=https://relay-standby-639026421453.asia-south1.run.app npm run e2e -- e2e/relay.spec.ts` for deployed journeys. These create isolated demo campuses. The suite exercises keyboard entry, anonymous live updates, a change of winner, approval, check-in, gear custody and override alerts.
 
