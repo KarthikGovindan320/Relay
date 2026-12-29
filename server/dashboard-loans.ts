@@ -29,7 +29,7 @@ export function outstanding(state: Screen, role: Role): string {
   return `<section class="plans"><h2>Equipment on loan</h2>${visible
     .map(
       (b) => `<article><h3>${escape(b.unitIds.join(", "))}</h3>
- <p>${ownerName(b.owner)} · ${state.now >= b.end ? "Overdue · Return before booking again" : "Due"} ${stamp(b.end)} IST</p>
+ <p>${ownerName(state, b.owner)} · ${state.now >= b.end ? "Overdue · Return before booking again" : "Due"} ${stamp(b.end)} IST</p>
  ${role === "warden" ? verify(state, b, "return") : ""}</article>`,
     )
     .join("")}</section>`;

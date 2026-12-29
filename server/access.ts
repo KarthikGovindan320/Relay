@@ -1,12 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
-import { command, Rejection, role } from "../src/domain/campus.js";
+import { command, Rejection, demoRole } from "../src/domain/campus.js";
 import { emptyDesk, seed } from "../src/domain/seed.js";
 import { formKey, redeem, type Session } from "./session.js";
 import type { Store } from "./store.js";
 
 const entry = z.union([
-  z.strictObject({ path: z.literal("/api/demo"), role }),
+  z.strictObject({ path: z.literal("/api/demo"), role: demoRole }),
   z.strictObject({ path: z.literal("/api/reset"), stock: z.enum(["2", "3"]) }),
   z.strictObject({
     path: z.literal("/api/create"),
@@ -36,7 +36,12 @@ export async function enter(
   const expires = Date.now() + 86400000;
   if (input.path === "/api/create") {
     await v.store.create(id, emptyDesk(v.wall, input.name));
-    return { id, expires, role: "warden", mode: "desk" };
+    return {
+      id,
+      expires: expires + 30 * 86400000,
+      role: "warden",
+      mode: "desk",
+    };
   }
   if (v.user?.mode === "desk")
     throw new Rejection(403, "Open the example in a separate browser.");

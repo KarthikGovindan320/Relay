@@ -1,5 +1,5 @@
-import { labels } from "../src/domain/seed.js";
-import { role, type Campus, type Context } from "../src/domain/campus.js";
+import { memberName } from "../src/domain/members.js";
+import type { Campus, Context } from "../src/domain/campus.js";
 
 const millisecondsPerMinute = 60_000;
 const india = new Intl.DateTimeFormat("en-GB", {
@@ -26,9 +26,8 @@ export function escape(value: string | number): string {
 }
 
 /** Display the same student names on bookings and custody records. */
-export function ownerName(owner: string): string {
-  const identity = role.safeParse(owner);
-  return escape(identity.success ? labels[identity.data] : owner);
+export function ownerName(state: Campus, owner: string): string {
+  return escape(memberName(state, owner));
 }
 
 export interface Screen extends Campus {

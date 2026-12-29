@@ -85,8 +85,9 @@ interface Row {
   booking?: Booking;
 }
 
-function planStatus({ kind, booking }: Row) {
-  if (booking?.owner === "warden") return "Closed";
+function planStatus({ kind, booking }: Row, now: number) {
+  if (booking?.owner === "warden")
+    return booking.start > now ? "Maintenance scheduled" : "Closed";
   if (booking) return booking.checkedIn ? "Checked in" : "Booked";
   return kind === "pending" ? "Pending approval" : "On standby";
 }
@@ -108,8 +109,8 @@ function planCard(state: Screen, card: Card, row: Row) {
         )
       : "";
   return `<article aria-labelledby="${heading}">
-    <div class="plan-heading"><h3 id="${heading}">${title}</h3><strong>${planStatus(row)}</strong></div>
-    <p>${ownerName(plan.owner)}${people}</p>
+    <div class="plan-heading"><h3 id="${heading}">${title}</h3><strong>${planStatus(row, state.now)}</strong></div>
+    <p>${ownerName(state, plan.owner)}${people}</p>
     <p><b>${resources(state, plan)}</b></p>
     <p>${stamp(plan.start)} – ${stamp(plan.end)} IST</p>
     ${booking ? bookingDetails(state, booking, card) : approve}
@@ -150,7 +151,7 @@ export function desk(
 ): string {
   return `<section class="desk" aria-labelledby="desk">
     <div><h2 id="desk">Warden desk</h2>
-      <p>${state.deskName ? "Refresh on arrival. Give each group the code beside its own booking." : "Advance the demo clock to release missed check-ins."}</p>
+      <p>${state.deskName ? "Give each group the code beside its own booking." : "Advance the demo clock to release missed check-ins."}</p>
     </div>
     ${typeof otp === "string" ? '<div class="otp">Check-in code <strong>' + escape(otp) + "</strong></div>" : ""}
     ${

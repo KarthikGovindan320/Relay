@@ -6,9 +6,9 @@ A club can reserve a hall and two projectors together. When a no-show frees a ro
 
 ## Book from two devices
 
-Open **Start or join a shared desk**, name it and choose **Create desk**. The schedule starts empty. Open **Invite students** and send each student their own pass privately. On another device, open the same home page and choose **Join desk** with the pass. Request a hall with a camera. Refresh the warden’s page, approve it, then refresh the student’s page to check in.
+Open **Start or join a shared desk**, name it and choose **Create desk**. The schedule starts empty. Open **Invite students** and send each student their own pass privately. On another device, open the same home page and choose **Join desk** with the pass. Request a hall with a camera. Approve it on the warden’s page and check in on the student’s device. Both pages check for updates every four seconds. With JavaScript disabled, use Refresh.
 
-This pilot supports one browser-based warden and two student seats for 24 hours. Each seat can make three requests. Plan equipment returns before desk access ends. Keep the warden browser signed in. A pass grants access to its seat until expiry. Use fictional details and share only the read-only status link in group chats.
+The warden can add named seats up to 100 students, including the two starter seats. Each seat can make three requests during the desk’s 24 hours. Use **Schedule maintenance** to block an empty space without displacing anyone. On new desks, the original warden browser can verify late returns for another 30 days. Keep that browser signed in and use a separate profile for other desks. A pass grants access to its seat until expiry. Use fictional details and share only the read-only status link in group chats.
 
 ## Try the standby example
 

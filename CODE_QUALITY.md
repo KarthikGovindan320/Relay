@@ -20,3 +20,5 @@
 Run `npm run check` for formatting, lint, strict type checking, Knip, V8 coverage, build and the compressed asset budget. The [lint configuration](eslint.config.js) limits source complexity to eight, nesting to three levels and functions to three parameters. [Architecture tests](tests/quality.test.ts) reject infrastructure imports in the domain. See [testing](TESTING.md) for database and browser checks outside that command.
 
 The campus lock deliberately serializes even unrelated bookings on the same desk. This makes multi-resource commits easy to reason about at campus scale. No claim of sustained throughput follows from passing the race tests.
+
+The server applies the same version check to roster changes, maintenance and custody. Browser updates can carry a new version into a draft booking. They never silently retarget an approval or return.

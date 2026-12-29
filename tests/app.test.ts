@@ -172,7 +172,7 @@ it("separates expiring shared passes from role switching, read links and staff c
     ).toBe(403);
     expect((await post("/api/join", "pass=invalid")).status).toBe(403);
     vi.spyOn(Date, "now").mockReturnValue(Date.now() + 86400001);
-    expect((await get("/app", staff)).status).toBe(303);
+    expect(await (await get("/app", staff)).text()).toContain("Returns only");
     expect((await post("/api/join", "pass=" + String(codes[0]))).status).toBe(
       403,
     );
@@ -233,6 +233,47 @@ it("keeps shared check-in codes valid across unrelated bookings and restores sta
     );
     expect(check.status).toBe(303);
     expect(await view(a)).toContain("Checked in");
+  } finally {
+    close();
+  }
+});
+
+it("gives a new alias its own signed booking scope and never publishes the roster", async () => {
+  const { get, post, close } = await start();
+  try {
+    const staff = String(
+      (await post("/api/create", "name=Societies")).headers.get("set-cookie"),
+    );
+    const view = async (token: string) => (await get("/app", token)).text();
+    const scope = (html: string) =>
+      String(/data-scope="([^"]+)"/.exec(html)?.[1]);
+    const initial = await view(staff);
+    const invite =
+      "action=invite&name=Mira+%26+Co&version=0&scope=" + scope(initial);
+    expect((await post("/api/action", invite, staff)).status).toBe(303);
+    expect((await post("/api/action", invite, staff)).status).toBe(303);
+    const updated = await view(staff);
+    const pass = String(
+      /Mira &amp; Co pass<input readonly value="([^"]+)"/.exec(updated)?.[1],
+    );
+    expect(updated.match(/readonly value=/g)).toHaveLength(3);
+    const token = String(
+      (await post("/api/join", "pass=" + pass)).headers.get("set-cookie"),
+    );
+    expect(session(secret, token)?.role).toBe("seat-1");
+    const html = await view(token);
+    expect(html).toContain("Mira &amp; Co");
+    expect(html).not.toMatch(/readonly value|Invite students/);
+    expect((await post("/api/demo", "role=seat-1")).status).toBe(422);
+    const submit =
+      "action=book&space=squash&pool=&quantity=0&people=2&title=&start=now&duration=60&version=1&scope=" +
+      scope(html);
+    expect((await post("/api/action", submit, token)).status).toBe(303);
+    expect(await view(staff)).toContain("Mira &amp; Co");
+    const url = new URL(
+      String(/href="([^"]+\/status\/[^"]+)"/.exec(updated)?.[1]),
+    );
+    expect(await (await get(url.pathname)).text()).not.toContain("Mira");
   } finally {
     close();
   }

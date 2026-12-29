@@ -61,7 +61,7 @@ async function view(v: Visit): Promise<Response> {
         { ...state, formKey: formKey(secret, user) },
         {
           role: user.role,
-          passes: passes(secret, user),
+          passes: passes(secret, user, state),
           otp: state.deskName
             ? (plan: string) => otp(secret, user.id, plan)
             : otp(secret, user.id, state.version),
@@ -138,7 +138,7 @@ async function submit(
       version,
       command: input,
     });
-    return redirect("/app");
+    return redirect(input.action === "invite" ? "/app#new-seat" : "/app");
   } catch (error) {
     if (
       !(error instanceof Rejection) ||

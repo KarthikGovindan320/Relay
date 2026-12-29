@@ -18,6 +18,6 @@ Reset with three projectors and advance ten minutes. Theatre now gets the comple
 
 ## Try separate devices
 
-Create a shared desk on a fresh browser. Send one private pass to each student. They can request a court, study room, equipment or venue bundle. Refresh the warden view to review pending events. Shared desks use elapsed time and have no simulated clock or role switch.
+Create a shared desk on a fresh browser. Send one private pass to each student. They can request a court, study room, equipment or venue bundle. Add a third alias and show the warden view updating automatically after a request. Schedule a repair on a vacant court and watch the public availability change. Shared desks use elapsed time and have no simulated clock or role switch.
 
 [Request path and transaction boundary](../CODE_QUALITY.md) · [Database race proof](database.md) · [Access limits](../SECURITY.md)

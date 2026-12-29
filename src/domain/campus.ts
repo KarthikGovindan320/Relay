@@ -2,7 +2,8 @@ import type { Booking, PlanRequest, Unit } from "./allocation.js";
 import type { StandbyEntry } from "./standby.js";
 import { z } from "zod";
 
-export const role = z.enum(["a", "b", "warden"]);
+export const demoRole = z.enum(["a", "b", "warden"]);
+export const role = z.union([demoRole, z.string().regex(/^seat-[1-9]\d?$/)]);
 export type Role = z.infer<typeof role>;
 interface Space {
   id: string;
@@ -20,6 +21,7 @@ interface Notice {
 }
 export interface Campus {
   deskName?: string;
+  members?: string[];
   version: number;
   loans?: Booking[];
   now: number;
@@ -39,6 +41,17 @@ const number = z
   .regex(/^\d{1,10}$/)
   .transform(Number);
 export const command = z.discriminatedUnion("action", [
+  z.strictObject({
+    action: z.literal("invite"),
+    name: z.string().trim().min(1).max(36),
+  }),
+  z.strictObject({
+    action: z.literal("maintenance"),
+    space: id,
+    start: z.union([z.literal("now"), number]),
+    duration: number,
+    reason: z.string().trim().min(1).max(120),
+  }),
   z.strictObject({
     action: z.literal("custody"),
     id,

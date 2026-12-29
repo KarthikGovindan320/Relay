@@ -19,3 +19,5 @@ Dev Duel 2027 · Focus 5 · Shared resources. Evidence and remaining submission 
 | Submit public GitHub source with setup, stack, workflow, architecture and live link                   | README                                                    | Open anonymously and rehearse clean install                                 |
 | Show complete workflow in a 2–5 minute video                                                          | Demo storyboard                                           | Check recording duration and playback before Dec 29, 22:00 IST              |
 | If shortlisted, demonstrate an edge case and explain design, concurrency, abuse, failure and 10× load | Receipt and ADR walkthrough                               | Each member rehearses before Jan 9                                          |
+
+Wardens can reserve a vacant space for repairs without displacing anyone. [The browser journey](e2e/maintenance.spec.ts) shows a student waiting and then receiving the reopened court. [A separate journey](e2e/members.spec.ts) follows a named third student joining from another browser.

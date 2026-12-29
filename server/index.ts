@@ -14,12 +14,17 @@ pool.on("error", () => {
   console.error("Database connection closed");
 });
 const assets = new Map(
-  ["index.html", "styles.css", "dashboard.css", "status.css", "live.js"].map(
-    (name) => [
-      name === "index.html" ? "/" : "/" + name,
-      readFileSync("dist/public/" + name, "utf8"),
-    ],
-  ),
+  [
+    "index.html",
+    "styles.css",
+    "dashboard.css",
+    "status.css",
+    "live.js",
+    "desk.js",
+  ].map((name) => [
+    name === "index.html" ? "/" : "/" + name,
+    readFileSync("dist/public/" + name, "utf8"),
+  ]),
 );
 application({
   assets,

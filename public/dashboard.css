@@ -527,3 +527,23 @@ input::placeholder {
 .board nav {
   flex-wrap: wrap;
 }
+#sync {
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+#maintenance,
+#invites {
+  margin-block: 1rem;
+}
+.maintenance-fields,
+.invite {
+  display: grid;
+  gap: 0.75rem;
+}
+.passes label {
+  overflow-wrap: anywhere;
+}
+#invites details[open] {
+  max-height: 26rem;
+  overflow: auto;
+}

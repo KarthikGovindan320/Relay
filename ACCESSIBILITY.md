@@ -14,3 +14,5 @@ The Relay entry targets **WCAG 2.2 AA**. Run `npm run build` then `npm run e2e`.
 The native forms post directly to the Node service. The browser suite disables JavaScript for the role journeys and follows the redirect. The student, warden and anonymous views are tested with axe across desktop light, desktop dark and mobile. The status page offers manual refresh, an automatic ten-second refresh and a text warning if the network fails.
 
 Manual screen-reader and high-zoom review remain open. Automated checks alone cannot establish conformance.
+
+Shared desks retain focus and edited inputs during updates. A status region announces changes and connection failures. The visible Refresh link and native forms remain usable without scripting.

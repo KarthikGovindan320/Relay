@@ -1,8 +1,8 @@
 # Security
 
-Shared desks start empty. The creator holds the only warden cookie. Two reusable bearer passes grant separate student seats. They travel in form bodies and inherit the desk’s original 24-hour deadline. The server verifies that deadline and the signed role, campus and mode on every request. Separate signature purposes distinguish a pass, session, public link and command receipt. The example role switch, reset and simulated clock are unavailable to shared sessions.
+Shared desks start empty. The creator holds the only warden cookie. Up to 100 reusable bearer passes grant separate student seats. An append-only roster keeps their identifiers stable. They travel in form bodies and inherit the desk’s original 24-hour deadline. The server verifies that deadline and the signed role, campus and mode on every request. Separate signature purposes distinguish a pass, session, public link and command receipt. The example role switch, reset and simulated clock are unavailable to shared sessions.
 
-A copied pass can be reused until expiry. There is no individual revocation, account recovery or institutional identity check. Losing the warden cookie loses access. Expiry ends authenticated access, without deleting data or revoking anonymous count links. Use synthetic details.
+A copied pass can be reused until expiry. There is no individual revocation, account recovery or institutional identity check. Losing the warden cookie loses access. After the booking deadline, new warden sessions retain return verification only for 30 more days. Earlier cookies keep their original expiry. Creating or joining another desk replaces the cookie. Expiry does not delete data or revoke anonymous count links. Use synthetic details.
 
 The sample campus is a simulation. Each new browser gets a random campus ID. A visitor can switch roles within that campus, including the warden. Use synthetic event information only. A real rollout needs institutional identity, staff permissions, retention limits and independent monitoring.
 

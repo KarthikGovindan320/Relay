@@ -1,3 +1,5 @@
+import { invite, returnsOnly, canSettle } from "./members.js";
+import { maintenance } from "./maintenance.js";
 import { custody, loans, onShelf } from "./custody.js";
 import { Rejection, type Campus, type Context, type Role } from "./campus.js";
 import {
@@ -163,31 +165,46 @@ function cancel(
   return sweep(next, remaining);
 }
 
+type StaffCommand = Extract<
+  Command,
+  { action: "invite" | "maintenance" | "approve" | "custody" | "advance" }
+>;
+function staffAction(state: Campus, role: Role, command: StaffCommand): Campus {
+  requireWarden(role);
+  switch (command.action) {
+    case "invite":
+      return invite(state, command.name);
+    case "maintenance":
+      return maintenance(state, command);
+    case "custody":
+      return sweep(custody(state, command), command.step === "return");
+    case "approve":
+      return approve(state, command.id);
+    case "advance":
+      return sweep({ ...state, now: state.now + command.minutes });
+  }
+}
+
 function apply(state: Campus, ctx: Context): Campus {
   const { command, role } = ctx;
   switch (command.action) {
-    case "custody":
-      requireWarden(role);
-      return sweep(custody(state, command), command.step === "return");
     case "book":
       return submit(state, role, command);
-    case "approve":
-      requireWarden(role);
-      return approve(state, command.id);
     case "checkin":
       return checkIn(state, ctx, command);
     case "cancel":
       return cancel(state, role, command);
-    case "advance":
-      requireWarden(role);
-      return sweep({ ...state, now: state.now + command.minutes });
     case "tick":
       // The adapter supplies the clock independently of the viewing role.
       return sweep({ ...state, now: Math.max(state.now, command.now) });
+    default:
+      return staffAction(state, role, command);
   }
 }
 
 /** Apply a parsed command atomically, including all consequences in one version. */
 export function transition(state: Campus, ctx: Context): Campus {
+  if (returnsOnly(state) && !canSettle(ctx.command))
+    throw new Rejection(403, "This desk is open for returns only.");
   return { ...apply(state, ctx), version: state.version + 1 };
 }

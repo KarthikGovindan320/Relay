@@ -1,4 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { seats, returnsOnly } from "../src/domain/members.js";
+import { lastMinute } from "../src/domain/requests.js";
+import type { Campus } from "../src/domain/campus.js";
 import { z } from "zod";
 import { Rejection, role, type Role } from "../src/domain/campus.js";
 
@@ -56,11 +59,13 @@ export function session(secret: string, cookies: string): Session | null {
   const token = /(?:^|; *)relay=([^;]+)/.exec(cookies)?.[1];
   return token ? decode(secret, token, "session") : null;
 }
-/** Only the desk owner receives passes. Neither pass can become a staff session. */
-export function passes(secret: string, user: Session): string[] {
-  if (user.mode !== "desk" || user.role !== "warden") return [];
-  return (["a", "b"] as const).map((seat) =>
-    encode(secret, { ...user, role: seat }, "seat"),
+/** Students keep the original booking cutoff even while staff can accept late returns. */
+export function passes(secret: string, user: Session, state: Campus): string[] {
+  if (user.mode !== "desk" || user.role !== "warden" || returnsOnly(state))
+    return [];
+  const expires = lastMinute(state) * 60_000;
+  return seats(state).map((seat) =>
+    encode(secret, { ...user, role: seat, expires }, "seat"),
   );
 }
 /** Redeeming a pass preserves its absolute expiry. */
@@ -75,7 +80,9 @@ export function cookie(secret: string, user: Session, secure: boolean): string {
   return (
     "relay=" +
     encode(secret, user, "session") +
-    "; Path=/; Max-Age=86400; HttpOnly; SameSite=Lax" +
+    "; Path=/; Max-Age=" +
+    String(Math.ceil((user.expires - Date.now()) / 1000)) +
+    "; HttpOnly; SameSite=Lax" +
     (secure ? "; Secure" : "")
   );
 }
